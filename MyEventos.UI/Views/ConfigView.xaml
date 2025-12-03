@@ -1,0 +1,10 @@
+<UserControl x:Class="MyEventos.UI.Views.ConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{StaticResource Brush.Background}" Margin="16">
+        <StackPanel>
+            <TextBlock Text="Configurações" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" />
+            <TextBlock Text="Ajustes futuros: cargos, tema, base de dados." Foreground="{StaticResource Brush.TextSecondary}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

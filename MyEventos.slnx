@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MyEventos.Application/MyEventos.Application.csproj" />
+  <Project Path="MyEventos.Domain/MyEventos.Domain.csproj" />
+  <Project Path="MyEventos.Infrastructure/MyEventos.Infrastructure.csproj" />
+  <Project Path="MyEventos.UI/MyEventos.UI.csproj" />
+</Solution>

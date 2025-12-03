@@ -1,0 +1,31 @@
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# User-specific files
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# IDE settings
+.vs/
+.vscode/
+.idea/
+
+# NuGet
+packages/
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Logs and temp
+*.log
+[Tt]emp/
+
+# ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper

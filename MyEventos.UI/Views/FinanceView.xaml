@@ -1,0 +1,196 @@
+<UserControl x:Class="MyEventos.UI.Views.FinanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Language="pt-BR">
+    <UserControl.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0 0 0 12" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#0F000000"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SoftTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextPrimary}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="0"
+                                          Padding="0"
+                                          Focusable="False"
+                                          Background="Transparent"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.7" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource Brush.Background}" Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0 0 0 12">
+            <TextBlock Text="Painel financeiro" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" />
+            <TextBlock Text="Diárias, quantidades previstas e totais estimados." Foreground="{StaticResource Brush.TextSecondary}" />
+        </StackPanel>
+
+        <!-- Valores unitários -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <StackPanel Width="220" Margin="0 0 12 0">
+                        <TextBlock Text="Motorista (R$)" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
+                        <TextBox x:Name="MotoristaInput"
+                                 Style="{StaticResource SoftTextBox}"
+                                 Text="{Binding ValorMotorista, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"
+                                 HorizontalContentAlignment="Left"
+                                 TextAlignment="Left" />
+                    </StackPanel>
+                    <StackPanel Width="220" Margin="0 0 12 0">
+                        <TextBlock Text="Ajudante (R$)" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
+                        <TextBox x:Name="AjudanteInput"
+                                 Style="{StaticResource SoftTextBox}"
+                                 Text="{Binding ValorAjudante, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"
+                                 HorizontalContentAlignment="Left"
+                                 TextAlignment="Left" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Tabela de quantidades -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="18">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 0 8">
+                    <TextBlock Text="Planejamento de equipe por mês" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Brush.TextPrimary}" />
+                    <TextBlock Text=" — Quantidade de diárias previstas" Margin="6 2 0 0" Foreground="{StaticResource Brush.TextSecondary}" />
+                </StackPanel>
+
+                <ItemsControl ItemsSource="{Binding Rows}" Margin="0 8 0 0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0 12">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextPrimary}" />
+                                <Grid Margin="0 6 0 0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <ItemsControl Grid.Row="0" ItemsSource="{Binding DataContext.MonthLabels, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0 0 0 4">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="12"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource Brush.MutedSurface}"
+                                                        Padding="6 4"
+                                                        Margin="2"
+                                                        CornerRadius="6">
+                                                    <TextBlock Text="{Binding}" HorizontalAlignment="Center" Foreground="{StaticResource Brush.TextSecondary}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <UniformGrid Grid.Row="1" Columns="12">
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[0], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[1], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[2], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[3], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[4], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[5], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[6], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[7], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[8], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[9], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[10], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[11], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                    </UniformGrid>
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Totais por mês -->
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="16">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Totais estimados por mês" FontWeight="Bold" FontSize="15" Foreground="{StaticResource Brush.TextPrimary}" />
+                    <TextBlock Text=" — Calculado a partir dos valores e quantidades" Margin="6 2 0 0" Foreground="{StaticResource Brush.TextSecondary}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding TotaisMesDetalhados}" Margin="0 8 0 0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Brush.MutedSurface}"
+                                    BorderBrush="{StaticResource Brush.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="10"
+                                    Margin="4">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextSecondary}" />
+                                    <TextBlock Text="{Binding Value, StringFormat={}{0:C}}"
+                                               FontWeight="Bold"
+                                               FontSize="16"
+                                               Foreground="{StaticResource Brush.TextPrimary}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

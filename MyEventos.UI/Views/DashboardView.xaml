@@ -1,0 +1,269 @@
+<UserControl x:Class="MyEventos.UI.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:MyEventos.UI.Converters">
+    <UserControl.Resources>
+        <conv:ZeroFallbackConverter x:Key="ZeroFallbackConverter" FallbackValue="1" />
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0 0 0 12" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Color="#0F000000" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        </Style>
+
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextPrimary}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource Brush.Background}" Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Border Grid.Row="0"
+                Style="{StaticResource CardStyle}"
+                Background="{StaticResource Brush.MutedSurface}"
+                Margin="0 0 0 14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Radar de eventos"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Brush.TextPrimary}" />
+                    <TextBlock Text="Visão clara dos indicadores e compromissos futuros."
+                               Margin="0 6 0 0"
+                               Foreground="{StaticResource Brush.TextSecondary}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Hoje"
+                               Style="{StaticResource SectionLabel}"
+                               HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding Today, StringFormat='{}{0:dd \\de MMMM \\de yyyy}'}"
+                               Language="pt-BR"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Brush.TextPrimary}"
+                               HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- KPIs -->
+        <Grid Grid.Row="1" Margin="0 0 0 14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0 0 12 0">
+                <StackPanel>
+                    <TextBlock Text="Eventos concluídos" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="{Binding ConcludedCount}" Style="{StaticResource ValueText}" />
+                    <TextBlock Text="Encerrados no ano" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 4 0 0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="6 0">
+                <StackPanel>
+                    <TextBlock Text="Previsto no ano" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="{Binding BudgetTotal, StringFormat=R$ {0:N2}}" Style="{StaticResource ValueText}" FontSize="28" />
+                    <TextBlock Text="Total estimado" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 4 0 0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Margin="12 0 0 0">
+                <StackPanel>
+                    <TextBlock Text="Realizado em eventos" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="{Binding ActualTotal, StringFormat=R$ {0:N2}}" Style="{StaticResource ValueText}" FontSize="28" />
+                    <TextBlock Text="Consolidado até agora" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 4 0 0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Conteúdo -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="3*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0 0 12 0">
+                <StackPanel>
+                    <TextBlock Text="Execução financeira"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Brush.TextPrimary}" />
+                    <TextBlock Text="Planejado x realizado no ano"
+                               Foreground="{StaticResource Brush.TextSecondary}"
+                               Margin="0 4 0 12" />
+
+                    <Grid Margin="0 0 0 10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Text="Realizado" Style="{StaticResource SectionLabel}" />
+                            <TextBlock Text="{Binding ActualTotal, StringFormat=R$ {0:N2}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                            <TextBlock Text="Previsto" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding BudgetTotal, StringFormat=R$ {0:N2}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar Minimum="0"
+                                 Height="8"
+                                 Value="{Binding ActualTotal}"
+                                 Maximum="{Binding BudgetTotal, Converter={StaticResource ZeroFallbackConverter}}"
+                                 Background="{StaticResource Brush.MutedSurface}"
+                                 Foreground="{StaticResource Brush.Accent}"
+                                 BorderThickness="0"
+                                 Margin="0 4 0 8" />
+
+                    <TextBlock Text="Valores consolidados automaticamente a partir dos eventos e orçamentos."
+                               Foreground="{StaticResource Brush.TextSecondary}"
+                               FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="Próximos eventos"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                        <TextBlock Text="Linha do tempo limpa dos compromissos previstos."
+                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                   Margin="0 4 0 8" />
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Upcoming}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0 10 0 0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <Grid Grid.RowSpan="2"
+                                                  Grid.Column="0"
+                                                  Margin="0 0 12 0"
+                                                  VerticalAlignment="Stretch">
+                                                <Rectangle Width="2"
+                                                           Fill="{StaticResource Brush.Border}"
+                                                           HorizontalAlignment="Center"
+                                                           RadiusX="1"
+                                                           RadiusY="1" />
+                                                <Ellipse Width="10"
+                                                         Height="10"
+                                                         Fill="{StaticResource Brush.Accent}"
+                                                         Stroke="{StaticResource Brush.Surface}"
+                                                         StrokeThickness="2"
+                                                         VerticalAlignment="Center"
+                                                         HorizontalAlignment="Center" />
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="14"
+                                                           Foreground="{StaticResource Brush.TextPrimary}" />
+                                                <TextBlock Text="{Binding Responsible}"
+                                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                                           FontSize="12"
+                                                           Margin="0 2 0 0" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2"
+                                                        HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding Date, StringFormat=dd/MM}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{StaticResource Brush.TextPrimary}"
+                                                           HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding Date, StringFormat=HH\\:mm}"
+                                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Right" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Row="1"
+                                                       Grid.Column="1"
+                                                       Text="{Binding Status}"
+                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       Margin="0 4 0 0"
+                                                       FontStyle="Italic" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Nenhum evento futuro cadastrado."
+                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0 10 0 0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Upcoming.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
