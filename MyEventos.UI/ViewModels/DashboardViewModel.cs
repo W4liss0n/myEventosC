@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyEventos.Application;
 using MyEventos.Application.Services;
 using MyEventos.Domain.Entities;
 using MyEventos.UI.Helpers;
@@ -11,8 +12,8 @@ namespace MyEventos.UI.ViewModels;
 
 public partial class DashboardViewModel : YearAwareViewModel
 {
+    private readonly YearSnapshotService _snapshotService;
     private readonly EventoService _eventoService;
-    private readonly OrcamentoService _orcamentoService;
 
     [ObservableProperty] private int _concludedCount;
     [ObservableProperty] private decimal _budgetTotal;
@@ -24,11 +25,11 @@ public partial class DashboardViewModel : YearAwareViewModel
 
     public DateOnly Today { get; } = DateOnly.FromDateTime(DateTime.Today);
 
-    public DashboardViewModel(EventoService eventoService, OrcamentoService orcamentoService, ActiveYearState yearState)
+    public DashboardViewModel(YearSnapshotService snapshotService, EventoService eventoService, ActiveYearState yearState)
         : base(yearState)
     {
+        _snapshotService = snapshotService;
         _eventoService = eventoService;
-        _orcamentoService = orcamentoService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
@@ -40,22 +41,43 @@ public partial class DashboardViewModel : YearAwareViewModel
 
     private async Task LoadAsync()
     {
-        var summaries = await _eventoService.SummariesByMonthAsync(Year);
-        var finance = await _orcamentoService.GetFinanceSnapshotAsync(Year);
+        var snapshot = await _snapshotService.GetAsync(Year);
+        var summaries = snapshot.MonthSummaries;
+        var finance = snapshot.Finance;
 
         ActualTotal = summaries.Sum(s => s.Actual);
-        ConcludedCount = await _eventoService.CountConcludedAsync(Year);
+        ConcludedCount = snapshot.EventsByMonth.Values
+            .SelectMany(e => e)
+            .Count(ev => EventoStatusHelper.IsCompleted(ev.Status));
         BudgetTotal = finance.TotaisMes.Sum();
 
+        LoadUpcoming(snapshot);
+    }
+
+    private void LoadUpcoming(YearSnapshot snapshot)
+    {
         Upcoming.Clear();
-        var events = await _eventoService.ListUpcomingAsync(DateOnly.FromDateTime(DateTime.Today), 6);
-        if (events.Count == 0)
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var allEvents = snapshot.EventsByMonth.Values.SelectMany(e => e).ToList();
+
+        var upcoming = allEvents
+            .Where(e => e.Data >= today && !EventoStatusHelper.IsCancelled(e.Status))
+            .OrderBy(e => e.Data)
+            .ThenBy(e => e.Hora)
+            .Take(6)
+            .ToList();
+
+        if (upcoming.Count == 0)
         {
-            // Fallback: mostra os últimos eventos cadastrados caso não haja próximos
-            events = await _eventoService.ListLatestAsync(6);
+            upcoming = allEvents
+                .Where(e => !EventoStatusHelper.IsCancelled(e.Status))
+                .OrderByDescending(e => e.Data)
+                .ThenByDescending(e => e.Hora)
+                .Take(6)
+                .ToList();
         }
 
-        foreach (var ev in events)
+        foreach (var ev in upcoming)
         {
             Upcoming.Add(EventoDisplayMapper.ToDisplay(ev));
         }

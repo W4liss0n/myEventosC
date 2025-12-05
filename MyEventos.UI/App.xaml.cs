@@ -42,6 +42,7 @@ public partial class App : System.Windows.Application
                     services.AddScoped<CargoService>();
                     services.AddScoped<OrcamentoService>();
                     services.AddScoped<EventoService>();
+                    services.AddScoped<YearSnapshotService>();
 
                     // Estado compartilhado
                     services.AddSingleton<ActiveYearState>();

@@ -15,6 +15,7 @@ namespace MyEventos.UI.ViewModels;
 public partial class CalendarViewModel : YearAwareViewModel
 {
     private readonly EventoService _eventoService;
+    private readonly YearSnapshotService _snapshotService;
     private readonly Dictionary<string, List<CalendarEventItem>> _monthEventsCache = new();
 
     public ObservableCollection<MonthCardItem> Months { get; } = new();
@@ -30,10 +31,11 @@ public partial class CalendarViewModel : YearAwareViewModel
     [ObservableProperty] private int _selectedMonthIndex;
     [ObservableProperty] private string _currentMonthTitle = string.Empty;
 
-    public CalendarViewModel(EventoService eventoService, ActiveYearState yearState)
+    public CalendarViewModel(EventoService eventoService, YearSnapshotService snapshotService, ActiveYearState yearState)
         : base(yearState)
     {
         _eventoService = eventoService;
+        _snapshotService = snapshotService;
         SelectedMonthIndex = DateTime.Now.Month - 1;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         BackToMonthsCommand = new AsyncRelayCommand(BackToMonthsAsync);
@@ -241,6 +243,7 @@ public partial class CalendarViewModel : YearAwareViewModel
         foreach (var entry in affectedMonths)
         {
             InvalidateMonthCache(entry.year, entry.month);
+            _snapshotService.Invalidate(entry.year);
         }
 
         await LoadDaysAsync();
@@ -261,6 +264,7 @@ public partial class CalendarViewModel : YearAwareViewModel
         {
             await _eventoService.DeleteAsync(ev.Id);
             InvalidateMonthCache(ev.Date.Year, ev.Date.Month);
+            _snapshotService.Invalidate(ev.Date.Year);
             await LoadDaysAsync();
             await RefreshMonthCardAsync(ev.Date.Month - 1);
             return;
@@ -277,6 +281,7 @@ public partial class CalendarViewModel : YearAwareViewModel
         }
 
         _monthEventsCache.Clear();
+        _snapshotService.Invalidate(Year);
         await LoadDaysAsync();
         foreach (var month in MonthInfos.All)
         {
@@ -297,6 +302,7 @@ public partial class CalendarViewModel : YearAwareViewModel
             observacoes: data.Observacoes);
 
         InvalidateMonthCache(ev.Date.Year, ev.Date.Month);
+        _snapshotService.Invalidate(ev.Date.Year);
         await LoadDaysAsync();
         await RefreshMonthCardAsync(ev.Date.Month - 1);
     }
@@ -305,6 +311,7 @@ public partial class CalendarViewModel : YearAwareViewModel
     {
         await _eventoService.UpdateAsync(ev.Id, status: status, valorConcreto: valorConcreto);
         InvalidateMonthCache(ev.Date.Year, ev.Date.Month);
+        _snapshotService.Invalidate(ev.Date.Year);
         await LoadDaysAsync();
         await RefreshMonthCardAsync(ev.Date.Month - 1);
     }
@@ -346,7 +353,9 @@ public partial class CalendarViewModel : YearAwareViewModel
             return cached;
         }
 
-        var list = await _eventoService.ListByMonthAsync(year, month);
+        var snapshot = await _snapshotService.GetAsync(year);
+        snapshot.EventsByMonth.TryGetValue(month, out var list);
+        list ??= new List<Evento>();
         var mapped = list.Select(MapEvent).ToList();
         _monthEventsCache[key] = mapped;
         return mapped;

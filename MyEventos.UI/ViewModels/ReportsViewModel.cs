@@ -12,8 +12,7 @@ namespace MyEventos.UI.ViewModels;
 
 public partial class ReportsViewModel : YearAwareViewModel
 {
-    private readonly EventoService _eventoService;
-    private readonly OrcamentoService _orcamentoService;
+    private readonly YearSnapshotService _snapshotService;
 
     public ObservableCollection<MonthReportItem> Cards { get; } = new();
 
@@ -80,11 +79,10 @@ public partial class ReportsViewModel : YearAwareViewModel
     public IAsyncRelayCommand<MonthReportItem?> OpenMonthDetailCommand { get; }
     public IRelayCommand ClearSelectionCommand { get; }
 
-    public ReportsViewModel(EventoService eventoService, OrcamentoService orcamentoService, ActiveYearState yearState)
+    public ReportsViewModel(YearSnapshotService snapshotService, ActiveYearState yearState)
         : base(yearState)
     {
-        _eventoService = eventoService;
-        _orcamentoService = orcamentoService;
+        _snapshotService = snapshotService;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         OpenMonthDetailCommand = new AsyncRelayCommand<MonthReportItem?>(OpenMonthDetailAsync);
         ClearSelectionCommand = new RelayCommand(ClearSelection);
@@ -101,8 +99,9 @@ public partial class ReportsViewModel : YearAwareViewModel
     private async Task LoadAsync()
     {
         Cards.Clear();
-        var summaries = await _eventoService.SummariesByMonthAsync(Year);
-        var finance = await _orcamentoService.GetFinanceSnapshotAsync(Year);
+        var snapshot = await _snapshotService.GetAsync(Year);
+        var summaries = snapshot.MonthSummaries;
+        var finance = snapshot.Finance;
 
         foreach (var pair in MonthInfos.All.Select((month, idx) => (month, idx)))
         {
@@ -129,7 +128,9 @@ public partial class ReportsViewModel : YearAwareViewModel
         if (item is null) return;
         SelectedEvents.Clear();
 
-        var list = await _eventoService.ListByMonthAsync(Year, item.MonthIndex);
+        var snapshot = await _snapshotService.GetAsync(Year);
+        snapshot.EventsByMonth.TryGetValue(item.MonthIndex, out var list);
+        list ??= Array.Empty<Evento>();
         var activeEvents = list.Where(e => !EventoStatusHelper.IsCancelled(e.Status));
 
         decimal planned = 0;
