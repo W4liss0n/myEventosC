@@ -14,6 +14,12 @@ public static class EventoQueryExtensions
     public static IEnumerable<Evento> WhereActive(this IEnumerable<Evento> source)
         => source.Where(e => !EventoStatusHelper.IsCancelled(e.Status));
 
+    public static IQueryable<Evento> WhereCancelled(this IQueryable<Evento> source)
+        => source.Where(e => e.Status == Cancelled);
+
+    public static IEnumerable<Evento> WhereCancelled(this IEnumerable<Evento> source)
+        => source.Where(e => EventoStatusHelper.IsCancelled(e.Status));
+
     public static IQueryable<Evento> WhereCompleted(this IQueryable<Evento> source)
         => source.Where(e => e.Status == Completed);
 

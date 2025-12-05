@@ -4,6 +4,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyEventos.Application;
+using MyEventos.Application.Extensions;
 using MyEventos.Application.Services;
 using MyEventos.Domain.Entities;
 using MyEventos.UI.Helpers;
@@ -48,7 +49,8 @@ public partial class DashboardViewModel : YearAwareViewModel
         ActualTotal = summaries.Sum(s => s.Actual);
         ConcludedCount = snapshot.EventsByMonth.Values
             .SelectMany(e => e)
-            .Count(ev => EventoStatusHelper.IsCompleted(ev.Status));
+            .WhereCompleted()
+            .Count();
         BudgetTotal = finance.TotaisMes.Sum();
 
         LoadUpcoming(snapshot);
@@ -61,7 +63,8 @@ public partial class DashboardViewModel : YearAwareViewModel
         var allEvents = snapshot.EventsByMonth.Values.SelectMany(e => e).ToList();
 
         var upcoming = allEvents
-            .Where(e => e.Data >= today && !EventoStatusHelper.IsCancelled(e.Status))
+            .Where(e => e.Data >= today)
+            .WhereActive()
             .OrderBy(e => e.Data)
             .ThenBy(e => e.Hora)
             .Take(6)
@@ -70,7 +73,7 @@ public partial class DashboardViewModel : YearAwareViewModel
         if (upcoming.Count == 0)
         {
             upcoming = allEvents
-                .Where(e => !EventoStatusHelper.IsCancelled(e.Status))
+                .WhereActive()
                 .OrderByDescending(e => e.Data)
                 .ThenByDescending(e => e.Hora)
                 .Take(6)

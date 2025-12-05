@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyEventos.Application;
+using MyEventos.Application.Extensions;
 using MyEventos.Application.Services;
 using MyEventos.Domain.Entities;
 using MyEventos.UI.Helpers;
@@ -131,7 +132,7 @@ public partial class ReportsViewModel : YearAwareViewModel
         var snapshot = await _snapshotService.GetAsync(Year);
         snapshot.EventsByMonth.TryGetValue(item.MonthIndex, out var list);
         list ??= Array.Empty<Evento>();
-        var activeEvents = list.Where(e => !EventoStatusHelper.IsCancelled(e.Status));
+        var activeEvents = list.WhereActive();
 
         decimal planned = 0;
         decimal actual = 0;
