@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyEventos.Application;
+using MyEventos.Domain.Entities;
 using MyEventos.Application.Services;
 
 namespace MyEventos.UI.ViewModels;
@@ -24,6 +25,11 @@ public partial class FinanceViewModel : YearAwareViewModel
     [ObservableProperty]
     private decimal _valorAjudante;
 
+    public string MotoristaLabel => CargoDefaults.Motorista;
+    public string AjudanteLabel => CargoDefaults.Ajudante;
+    public string MotoristaLabelCurrency => $"{CargoDefaults.Motorista} (R$)";
+    public string AjudanteLabelCurrency => $"{CargoDefaults.Ajudante} (R$)";
+
     public ObservableCollection<MonthRow> Rows { get; } = new();
     public ObservableCollection<decimal> TotaisMes { get; } = new(Enumerable.Repeat(0m, 12));
     public ObservableCollection<MonthTotalItem> TotaisMesDetalhados { get; } = new();
@@ -36,8 +42,8 @@ public partial class FinanceViewModel : YearAwareViewModel
     {
         _orcamentoService = orcamentoService;
 
-        Rows.Add(new MonthRow("Ajudantes"));
-        Rows.Add(new MonthRow("Motoristas"));
+        Rows.Add(new MonthRow(CargoDefaults.AjudantePlural));
+        Rows.Add(new MonthRow(CargoDefaults.MotoristaPlural));
 
         foreach (var row in Rows)
         {

@@ -83,7 +83,7 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                     <StackPanel Width="220" Margin="0 0 12 0">
-                        <TextBlock Text="Motorista (R$)" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
+                        <TextBlock Text="{Binding MotoristaLabelCurrency}" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
                         <TextBox x:Name="MotoristaInput"
                                  Style="{StaticResource SoftTextBox}"
                                  Text="{Binding ValorMotorista, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"
@@ -92,7 +92,7 @@
                                  TextAlignment="Left" />
                     </StackPanel>
                     <StackPanel Width="220" Margin="0 0 12 0">
-                        <TextBlock Text="Ajudante (R$)" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
+                        <TextBlock Text="{Binding AjudanteLabelCurrency}" Foreground="{StaticResource Brush.TextSecondary}" Margin="2 0 0 4"/>
                         <TextBox x:Name="AjudanteInput"
                                  Style="{StaticResource SoftTextBox}"
                                  Text="{Binding ValorAjudante, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"

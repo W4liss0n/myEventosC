@@ -10,6 +10,9 @@ public static class CargoDefaults
     public const string Motorista = "Motorista";
     public const string Ajudante = "Ajudante";
 
+    public const string MotoristaPlural = "Motoristas";
+    public const string AjudantePlural = "Ajudantes";
+
     public static Dictionary<string, decimal> BuildDefaults(decimal motorista, decimal ajudante) =>
         new Dictionary<string, decimal>
         {
