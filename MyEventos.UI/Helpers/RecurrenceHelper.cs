@@ -1,4 +1,5 @@
 using System.Globalization;
+using MyEventos.Application;
 using MyEventos.UI.ViewModels;
 
 namespace MyEventos.UI.Helpers;
@@ -83,7 +84,7 @@ public static class RecurrenceHelper
         var occurrences = Math.Max(1, recurrence.Occurrences);
         var ordinal = GetOrdinalInMonth(baseDate);
         var weekdayName = baseDate.ToString("dddd", culture);
-        var baseLabel = baseDate.ToString("dd/MM/yyyy", culture);
+        var baseLabel = baseDate.ToString(DateFormats.Date, culture);
 
         if (recurrence.Kind == RecurrenceKind.Weekly)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MyEventos.Domain.Entities;
 
@@ -9,6 +10,8 @@ public enum EventoStatus
     Concluido,
     Cancelado
 }
+
+public record EventoStatusInfo(EventoStatus Enum, string Storage, string Display);
 
 public static class EventoStatusHelper
 {
@@ -28,12 +31,14 @@ public static class EventoStatusHelper
         { EventoStatus.Cancelado, "Cancelado" }
     };
 
-    public static IReadOnlyList<string> DisplayNames { get; } = new[]
+    public static IReadOnlyList<EventoStatusInfo> Infos { get; } = new[]
     {
-        DisplayMap[EventoStatus.Planejado],
-        DisplayMap[EventoStatus.Concluido],
-        DisplayMap[EventoStatus.Cancelado]
+        new EventoStatusInfo(EventoStatus.Planejado, StorageMap[EventoStatus.Planejado], DisplayMap[EventoStatus.Planejado]),
+        new EventoStatusInfo(EventoStatus.Concluido, StorageMap[EventoStatus.Concluido], DisplayMap[EventoStatus.Concluido]),
+        new EventoStatusInfo(EventoStatus.Cancelado, StorageMap[EventoStatus.Cancelado], DisplayMap[EventoStatus.Cancelado])
     };
+
+    public static IReadOnlyList<string> DisplayNames { get; } = Infos.Select(i => i.Display).ToArray();
 
     public static EventoStatus FromString(string? value)
     {

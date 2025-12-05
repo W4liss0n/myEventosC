@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Media;
 using MyEventos.Domain.Entities;
 
@@ -14,10 +15,6 @@ public record StatusInfo(
 
 public static class StatusPalette
 {
-    public const string DisplayPlanned = "Planejado";
-    public const string DisplayCompleted = "Concluído";
-    public const string DisplayCancelled = "Cancelado";
-
     private static readonly SolidColorBrush PlannedBg = Brush("#e0edff");
     private static readonly SolidColorBrush PlannedBorder = Brush("#93c5fd");
     private static readonly SolidColorBrush PlannedFg = Brush("#1d4ed8");
@@ -35,40 +32,36 @@ public static class StatusPalette
 
     private static readonly Dictionary<string, StatusInfo> Map = BuildMap();
 
-    public static IReadOnlyList<string> DisplayNames { get; } = new[]
-    {
-        DisplayPlanned,
-        DisplayCompleted,
-        DisplayCancelled
-    };
+    public static IReadOnlyList<string> DisplayNames => EventoStatusHelper.DisplayNames;
 
     public static StatusInfo Get(string? status)
     {
-        if (string.IsNullOrWhiteSpace(status)) return Map[DisplayPlanned];
+        var defaultDisplay = EventoStatusHelper.ToDisplayName(EventoStatus.Planejado);
+        if (string.IsNullOrWhiteSpace(status)) return Map[defaultDisplay];
         var normalized = status.Trim();
         if (Map.TryGetValue(normalized, out var info)) return info;
 
         var enumValue = EventoStatusHelper.FromString(normalized);
         var display = EventoStatusHelper.ToDisplayName(enumValue);
-        return Map.TryGetValue(display, out var mapped) ? mapped : Map[DisplayPlanned];
+        return Map.TryGetValue(display, out var mapped) ? mapped : Map[defaultDisplay];
     }
 
     private static Dictionary<string, StatusInfo> BuildMap()
     {
-        var plannedStorage = EventoStatusHelper.ToStorageString(EventoStatus.Planejado);
-        var completedStorage = EventoStatusHelper.ToStorageString(EventoStatus.Concluido);
-        var cancelledStorage = EventoStatusHelper.ToStorageString(EventoStatus.Cancelado);
+        var planned = EventoStatusHelper.Infos.First(i => i.Enum == EventoStatus.Planejado);
+        var completed = EventoStatusHelper.Infos.First(i => i.Enum == EventoStatus.Concluido);
+        var cancelled = EventoStatusHelper.Infos.First(i => i.Enum == EventoStatus.Cancelado);
 
         return new Dictionary<string, StatusInfo>
         {
-            { DisplayPlanned, new StatusInfo(plannedStorage, DisplayPlanned, PlannedFg, PlannedBg, PlannedBorder, PlannedAccent) },
-            { plannedStorage, new StatusInfo(plannedStorage, DisplayPlanned, PlannedFg, PlannedBg, PlannedBorder, PlannedAccent) },
+            { planned.Display, new StatusInfo(planned.Storage, planned.Display, PlannedFg, PlannedBg, PlannedBorder, PlannedAccent) },
+            { planned.Storage, new StatusInfo(planned.Storage, planned.Display, PlannedFg, PlannedBg, PlannedBorder, PlannedAccent) },
 
-            { DisplayCompleted, new StatusInfo(completedStorage, DisplayCompleted, CompletedFg, CompletedBg, CompletedBorder, CompletedAccent) },
-            { completedStorage, new StatusInfo(completedStorage, DisplayCompleted, CompletedFg, CompletedBg, CompletedBorder, CompletedAccent) },
+            { completed.Display, new StatusInfo(completed.Storage, completed.Display, CompletedFg, CompletedBg, CompletedBorder, CompletedAccent) },
+            { completed.Storage, new StatusInfo(completed.Storage, completed.Display, CompletedFg, CompletedBg, CompletedBorder, CompletedAccent) },
 
-            { DisplayCancelled, new StatusInfo(cancelledStorage, DisplayCancelled, CancelledFg, CancelledBg, CancelledBorder, CancelledAccent) },
-            { cancelledStorage, new StatusInfo(cancelledStorage, DisplayCancelled, CancelledFg, CancelledBg, CancelledBorder, CancelledAccent) },
+            { cancelled.Display, new StatusInfo(cancelled.Storage, cancelled.Display, CancelledFg, CancelledBg, CancelledBorder, CancelledAccent) },
+            { cancelled.Storage, new StatusInfo(cancelled.Storage, cancelled.Display, CancelledFg, CancelledBg, CancelledBorder, CancelledAccent) },
         };
     }
 

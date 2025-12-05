@@ -135,19 +135,19 @@ public partial class ReportsViewModel : YearAwareViewModel
         decimal planned = 0;
         decimal actual = 0;
 
-        foreach (var ev in activeEvents)
-        {
-            var display = EventoDisplayMapper.ToDisplay(ev);
-            planned += display.PlannedValue;
-            actual += display.ActualValue ?? 0;
+            foreach (var ev in activeEvents)
+            {
+                var display = EventoDisplayMapper.ToDisplay(ev);
+                planned += display.PlannedValue;
+                actual += display.ActualValue ?? 0;
 
-            SelectedEvents.Add(new MonthEventItem(
-                display.Title,
-                ev.Data.ToString("dd/MM"),
-                display.PlannedValue,
-                display.ActualValue ?? 0,
-                display.Status));
-        }
+                SelectedEvents.Add(new MonthEventItem(
+                    display.Title,
+                    ev.Data.ToString(DateFormats.ShortDate),
+                    display.PlannedValue,
+                    display.ActualValue ?? 0,
+                    display.Status));
+            }
 
         SelectedTotalPlanned = planned;
         SelectedTotalActual = actual;

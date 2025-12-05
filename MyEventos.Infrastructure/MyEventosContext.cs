@@ -30,8 +30,8 @@ public class MyEventosContext : DbContext
 
             // Seed básico: Motorista / Ajudante
             entity.HasData(
-                new Cargo { Id = 1, Nome = "Motorista", ValorUnitario = 0 },
-                new Cargo { Id = 2, Nome = "Ajudante", ValorUnitario = 0 }
+                new Cargo { Id = CargoDefaults.MotoristaId, Nome = CargoDefaults.Motorista, ValorUnitario = 0 },
+                new Cargo { Id = CargoDefaults.AjudanteId, Nome = CargoDefaults.Ajudante, ValorUnitario = 0 }
             );
         });
 

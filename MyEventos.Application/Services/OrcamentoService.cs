@@ -22,14 +22,10 @@ public class OrcamentoService
         Dictionary<string, List<int>> quantidades,
         CancellationToken ct = default)
     {
-        var defaults = new Dictionary<string, decimal>
-        {
-            { "Motorista", valorMotorista },
-            { "Ajudante", valorAjudante }
-        };
+        var defaults = CargoDefaults.BuildDefaults(valorMotorista, valorAjudante);
         var cargos = await _cargoService.EnsureDefaultsAsync(defaults, updateValues: true, ct);
-        var driver = cargos["Motorista"];
-        var helper = cargos["Ajudante"];
+        var driver = cargos[CargoDefaults.Motorista];
+        var helper = cargos[CargoDefaults.Ajudante];
 
         foreach (var month in MonthInfos.All)
         {
@@ -54,11 +50,7 @@ public class OrcamentoService
 
     public async Task<FinanceSnapshot> GetFinanceSnapshotAsync(int year, CancellationToken ct = default)
     {
-        await _cargoService.EnsureDefaultsAsync(new Dictionary<string, decimal>
-        {
-            { "Motorista", 0 },
-            { "Ajudante", 0 }
-        }, updateValues: false, ct);
+        await _cargoService.EnsureDefaultsAsync(CargoDefaults.BuildDefaults(0, 0), updateValues: false, ct);
 
         var cargos = await _ctx.Cargos.ToDictionaryAsync(c => c.Nome, c => c, ct);
         var orcs = await _ctx.OrcamentosMensais
@@ -68,8 +60,8 @@ public class OrcamentoService
 
         var snapshot = new FinanceSnapshot
         {
-            ValorMotorista = cargos.TryGetValue("Motorista", out var d) ? d.ValorUnitario : 0,
-            ValorAjudante = cargos.TryGetValue("Ajudante", out var h) ? h.ValorUnitario : 0,
+            ValorMotorista = cargos.TryGetValue(CargoDefaults.Motorista, out var d) ? d.ValorUnitario : 0,
+            ValorAjudante = cargos.TryGetValue(CargoDefaults.Ajudante, out var h) ? h.ValorUnitario : 0,
         };
 
         foreach (var orc in orcs)
@@ -78,9 +70,11 @@ public class OrcamentoService
             foreach (var item in orc.Cargos)
             {
                 var nome = item.Cargo?.Nome ?? string.Empty;
-                if (nome.StartsWith("ajud", StringComparison.OrdinalIgnoreCase))
+                if (nome.Equals(CargoDefaults.Ajudante, StringComparison.OrdinalIgnoreCase) ||
+                    nome.StartsWith("ajud", StringComparison.OrdinalIgnoreCase))
                     snapshot.QuantidadesAjudantes[idx] = item.QuantidadePlanejada;
-                else if (nome.StartsWith("motor", StringComparison.OrdinalIgnoreCase))
+                else if (nome.Equals(CargoDefaults.Motorista, StringComparison.OrdinalIgnoreCase) ||
+                         nome.StartsWith("motor", StringComparison.OrdinalIgnoreCase))
                     snapshot.QuantidadesMotoristas[idx] = item.QuantidadePlanejada;
                 snapshot.TotaisMes[idx] += item.ValorTotalPlanejado;
             }
