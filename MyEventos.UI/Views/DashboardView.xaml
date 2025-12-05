@@ -5,6 +5,7 @@
     <UserControl.Resources>
         <conv:ZeroFallbackConverter x:Key="ZeroFallbackConverter" FallbackValue="1" />
         <conv:StatusToBrushConverter x:Key="StatusBrush" />
+        <conv:DateToStringConverter x:Key="ShortDateConverter" />
 
         <Style x:Key="CardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
@@ -243,7 +244,7 @@
 
                                             <StackPanel Grid.Column="2"
                                                         HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding Date, StringFormat=dd/MM}"
+                                                <TextBlock Text="{Binding Date, Converter={StaticResource ShortDateConverter}}"
                                                            FontWeight="Bold"
                                                            FontSize="14"
                                                            Foreground="{StaticResource Brush.TextPrimary}"
