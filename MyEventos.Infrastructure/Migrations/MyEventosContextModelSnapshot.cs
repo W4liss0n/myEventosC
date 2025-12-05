@@ -70,6 +70,10 @@ namespace MyEventos.Infrastructure.Migrations
                     b.Property<DateOnly?>("DataPagamento")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Departamento")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Descricao")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -88,6 +92,9 @@ namespace MyEventos.Infrastructure.Migrations
 
                     b.Property<string>("ObservacoesFinanceiras")
                         .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("RecurrenceId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Responsavel")
@@ -111,6 +118,9 @@ namespace MyEventos.Infrastructure.Migrations
                         .HasDefaultValue(0m);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RecurrenceId")
+                        .HasDatabaseName("ix_evento_recurrence");
 
                     b.HasIndex("AnoRef", "MesRef")
                         .HasDatabaseName("ix_evento_periodo");

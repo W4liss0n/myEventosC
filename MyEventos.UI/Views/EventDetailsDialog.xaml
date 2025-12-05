@@ -2,11 +2,18 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ip="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
         Title="Detalhes do evento"
-        SizeToContent="Height"
+        SizeToContent="WidthAndHeight"
         Width="640"
+        MinWidth="520"
+        MaxWidth="{Binding Source={x:Static sys:SystemParameters.WorkArea}, Path=Width}"
+        MaxHeight="{Binding Source={x:Static sys:SystemParameters.WorkArea}, Path=Height}"
         WindowStartupLocation="CenterOwner"
-        ResizeMode="NoResize"
+        Loaded="Window_OnLoaded"
+        ResizeMode="CanResizeWithGrip"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
         Background="{StaticResource Brush.Surface}"
         Foreground="{StaticResource Brush.TextPrimary}">
     <Window.Resources>
@@ -39,8 +46,9 @@
         </LinearGradientBrush>
     </Window.Resources>
 
-    <Border Style="{StaticResource Card}" Background="#f5f6fb" BorderBrush="#e2e8f0">
-        <StackPanel>
+    <Grid x:Name="RootLayout">
+        <Border Style="{StaticResource Card}" Background="#f5f6fb" BorderBrush="#e2e8f0" Padding="4">
+            <StackPanel>
             <Border Background="{StaticResource HeroGradient}" CornerRadius="14" Padding="10" Margin="0 0 0 12">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -97,6 +105,16 @@
                     </StackPanel>
                 </Border>
             </UniformGrid>
+
+            <Border Style="{StaticResource FieldCard}" Background="White" BorderBrush="#e2e8f0" Margin="0 6 0 0">
+                <StackPanel>
+                    <TextBlock Text="Departamento" Style="{StaticResource FieldLabel}" />
+                    <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                        <ip:PackIconMaterial Kind="OfficeBuildingOutline" Width="18" Height="18" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 0 8 0" VerticalAlignment="Center"/>
+                        <TextBox x:Name="DepartmentBox" Style="{StaticResource FieldBox}" IsReadOnly="True" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
 
             <UniformGrid Columns="2" Rows="1" Margin="0 6 0 0">
                 <Border Style="{StaticResource FieldCard}" Background="White" BorderBrush="#e2e8f0" Margin="0 0 8 0">
@@ -160,6 +178,7 @@
                 <Button x:Name="EditButton" Content="Editar Evento" Padding="14 8" Margin="0 0 8 0" Click="Edit_Click" Grid.Column="2" HorizontalAlignment="Right" Background="#dbeafe" BorderBrush="#bfdbfe" Foreground="#1d4ed8"/>
                 <Button x:Name="SaveAndCloseButton" Content="Salvar e Fechar" IsCancel="True" Padding="14 8" Grid.Column="3" HorizontalAlignment="Right" Background="#22c55e" BorderBrush="#16a34a" Foreground="White" Click="SaveAndClose_Click"/>
             </Grid>
-        </StackPanel>
-    </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>

@@ -77,7 +77,7 @@ public partial class CalendarView : UserControl
 
         if (dialog.DeleteRequested)
         {
-            await vm.DeleteEventAsync(ev);
+            await vm.DeleteEventAsync(ev, dialog.DeletionScope);
             return;
         }
 

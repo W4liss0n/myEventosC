@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,9 +12,15 @@ public partial class ReportsViewModel : BaseViewModel
 {
     private readonly EventoService _eventoService;
     private readonly OrcamentoService _orcamentoService;
+    private readonly ActiveYearState _yearState;
 
     public ObservableCollection<MonthReportItem> Cards { get; } = new();
-    public int Year { get; }
+    public int Year
+    {
+        get => _year;
+        private set => SetProperty(ref _year, value);
+    }
+    private int _year;
 
     public decimal TotalBudget
     {
@@ -78,14 +85,28 @@ public partial class ReportsViewModel : BaseViewModel
     public IAsyncRelayCommand<MonthReportItem?> OpenMonthDetailCommand { get; }
     public IRelayCommand ClearSelectionCommand { get; }
 
-    public ReportsViewModel(EventoService eventoService, OrcamentoService orcamentoService)
+    public ReportsViewModel(EventoService eventoService, OrcamentoService orcamentoService, ActiveYearState yearState)
     {
         _eventoService = eventoService;
         _orcamentoService = orcamentoService;
-        Year = DateTime.Now.Year;
+        _yearState = yearState;
+        Year = _yearState.Year;
+        _yearState.PropertyChanged += OnYearChanged;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         OpenMonthDetailCommand = new AsyncRelayCommand<MonthReportItem?>(OpenMonthDetailAsync);
         ClearSelectionCommand = new RelayCommand(ClearSelection);
+    }
+
+    private async void OnYearChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ActiveYearState.Year))
+            return;
+
+        Year = _yearState.Year;
+        if (LoadCommand.CanExecute(null))
+        {
+            await LoadCommand.ExecuteAsync(null);
+        }
     }
 
     private async Task LoadAsync()
@@ -153,5 +174,5 @@ public partial class ReportsViewModel : BaseViewModel
 
 public record MonthReportItem(string MonthLabel, int MonthIndex, decimal Budget, decimal Planned, decimal Actual, int Events)
 {
-    public decimal Variance => Actual - Planned;
+    public decimal Variance => Budget - Actual;
 }

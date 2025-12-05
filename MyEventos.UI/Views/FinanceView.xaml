@@ -73,7 +73,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0 0 0 12">
-            <TextBlock Text="Painel financeiro" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" />
+            <TextBlock Text="Painel de dimensionamento" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.TextPrimary}" />
             <TextBlock Text="Diárias, quantidades previstas e totais estimados." Foreground="{StaticResource Brush.TextSecondary}" />
         </StackPanel>
 

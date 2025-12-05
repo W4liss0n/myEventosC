@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ namespace MyEventos.UI.ViewModels;
 public partial class FinanceViewModel : BaseViewModel
 {
     private readonly OrcamentoService _orcamentoService;
+    private readonly ActiveYearState _yearState;
     private readonly SemaphoreSlim _saveSemaphore = new(1, 1);
     private CancellationTokenSource? _autoSaveCts;
     private bool _isLoading;
@@ -29,15 +31,22 @@ public partial class FinanceViewModel : BaseViewModel
     public ObservableCollection<decimal> TotaisMes { get; } = new(Enumerable.Repeat(0m, 12));
     public ObservableCollection<MonthTotalItem> TotaisMesDetalhados { get; } = new();
 
-    public int Year { get; }
+    public int Year
+    {
+        get => _year;
+        private set => SetProperty(ref _year, value);
+    }
+    private int _year;
 
     public IAsyncRelayCommand LoadCommand { get; }
     public IAsyncRelayCommand SaveCommand { get; }
 
-    public FinanceViewModel(OrcamentoService orcamentoService)
+    public FinanceViewModel(OrcamentoService orcamentoService, ActiveYearState yearState)
     {
         _orcamentoService = orcamentoService;
-        Year = DateTime.Now.Year;
+        _yearState = yearState;
+        Year = _yearState.Year;
+        _yearState.PropertyChanged += OnYearChanged;
 
         Rows.Add(new MonthRow("Ajudantes"));
         Rows.Add(new MonthRow("Motoristas"));
@@ -59,6 +68,18 @@ public partial class FinanceViewModel : BaseViewModel
 
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         SaveCommand = new AsyncRelayCommand(SaveAsync);
+    }
+
+    private async void OnYearChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ActiveYearState.Year))
+            return;
+
+        Year = _yearState.Year;
+        if (LoadCommand.CanExecute(null))
+        {
+            await LoadCommand.ExecuteAsync(null);
+        }
     }
 
     private async Task LoadAsync()

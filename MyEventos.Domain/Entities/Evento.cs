@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace MyEventos.Domain.Entities;
@@ -23,11 +24,16 @@ public class Evento
     [Required]
     public string Responsavel { get; set; } = string.Empty;
 
+    [MaxLength(120)]
+    public string? Departamento { get; set; }
+
     public decimal ValorPrevisto { get; set; }
     public decimal? ValorConcreto { get; set; }
 
     [MaxLength(20)]
     public string Status { get; set; } = "planejado";
+
+    public Guid? RecurrenceId { get; set; }
 
     [MaxLength(500)]
     public string? Observacoes { get; set; }

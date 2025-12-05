@@ -28,11 +28,13 @@ public class EventoService
         int day,
         string titulo,
         string responsavel,
+        string departamento,
         string status,
         decimal valorPrevisto,
         string? hora = null,
         decimal? valorConcreto = null,
         string? observacoes = null,
+        Guid? recurrenceId = null,
         CancellationToken ct = default)
     {
         var evt = new Evento
@@ -40,11 +42,13 @@ public class EventoService
             Data = new DateOnly(year, month, day),
             Descricao = titulo,
             Responsavel = responsavel,
+            Departamento = departamento,
             Status = status,
             Hora = hora,
             ValorPrevisto = valorPrevisto,
             ValorConcreto = valorConcreto,
-            Observacoes = observacoes
+            Observacoes = observacoes,
+            RecurrenceId = recurrenceId
         };
         evt.NormalizarValores();
         evt.SincronizarPeriodo();
@@ -63,12 +67,33 @@ public class EventoService
         return true;
     }
 
+    public async Task<int> DeleteSeriesAsync(Guid recurrenceId, CancellationToken ct = default)
+    {
+        var events = await _ctx.Eventos.Where(e => e.RecurrenceId == recurrenceId).ToListAsync(ct);
+        if (events.Count == 0) return 0;
+        _ctx.Eventos.RemoveRange(events);
+        await _ctx.SaveChangesAsync(ct);
+        return events.Count;
+    }
+
+    public async Task<int> DeleteSeriesFromAsync(Guid recurrenceId, DateOnly fromDateInclusive, CancellationToken ct = default)
+    {
+        var events = await _ctx.Eventos
+            .Where(e => e.RecurrenceId == recurrenceId && e.Data >= fromDateInclusive)
+            .ToListAsync(ct);
+        if (events.Count == 0) return 0;
+        _ctx.Eventos.RemoveRange(events);
+        await _ctx.SaveChangesAsync(ct);
+        return events.Count;
+    }
+
     public async Task<Evento?> UpdateAsync(
         int id,
         string? status = null,
         decimal? valorConcreto = null,
         string? descricao = null,
         string? responsavel = null,
+        string? departamento = null,
         string? hora = null,
         decimal? valorPrevisto = null,
         string? observacoes = null,
@@ -81,6 +106,7 @@ public class EventoService
         if (valorConcreto is not null) evt.ValorConcreto = Math.Max(0, valorConcreto.Value);
         if (descricao is not null) evt.Descricao = descricao;
         if (responsavel is not null) evt.Responsavel = responsavel;
+        if (departamento is not null) evt.Departamento = departamento;
         if (hora is not null) evt.Hora = hora;
         if (valorPrevisto is not null) evt.ValorPrevisto = Math.Max(0, valorPrevisto.Value);
         if (observacoes is not null) evt.Observacoes = observacoes;

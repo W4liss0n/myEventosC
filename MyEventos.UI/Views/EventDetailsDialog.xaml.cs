@@ -15,6 +15,7 @@ public partial class EventDetailsDialog : Window
     public string? QuickStatus { get; private set; }
     public decimal? QuickActualValue { get; private set; }
     public NewEventData? EditedData { get; private set; }
+    public RecurrenceDeletionScope DeletionScope { get; private set; } = RecurrenceDeletionScope.Single;
     private bool _isEditing;
     private readonly decimal _plannedValue;
     private readonly CalendarEventItem _ev;
@@ -27,6 +28,7 @@ public partial class EventDetailsDialog : Window
         DateLabel.Text = $"{ev.Date:dd/MM/yyyy}";
         TitleBox.Text = ev.Title;
         ResponsibleBox.Text = ev.Responsible;
+        DepartmentBox.Text = ev.Department;
         TimeBox.Text = string.IsNullOrWhiteSpace(ev.Time) ? "—" : ev.Time;
         StatusLabel.Text = ev.Status;
         DateBox.Text = ev.Date.ToString("dd/MM/yyyy");
@@ -40,8 +42,64 @@ public partial class EventDetailsDialog : Window
         SetReadOnly(true);
     }
 
+    private void Window_OnLoaded(object sender, RoutedEventArgs e)
+    {
+        FitToWorkArea();
+    }
+
+    private void FitToWorkArea()
+    {
+        if (RootLayout is null) return;
+
+        var workArea = SystemParameters.WorkArea; // já desconta taskbar
+        const double padding = 48;
+        var availableWidth = Math.Max(320, workArea.Width - padding);
+        var availableHeight = Math.Max(320, workArea.Height - padding);
+
+        RootLayout.LayoutTransform = Transform.Identity;
+        RootLayout.UpdateLayout();
+        RootLayout.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var desired = RootLayout.DesiredSize;
+
+        var scaleWidth = availableWidth / desired.Width;
+        var scaleHeight = availableHeight / desired.Height;
+        var scale = Math.Min(1.0, Math.Min(scaleWidth, scaleHeight));
+
+        RootLayout.LayoutTransform = scale < 1.0
+            ? new ScaleTransform(scale, scale)
+            : Transform.Identity;
+
+        var scaledWidth = desired.Width * scale;
+        var scaledHeight = desired.Height * scale;
+
+        Width = Math.Min(scaledWidth + padding, availableWidth);
+        Height = Math.Min(scaledHeight + padding, availableHeight);
+
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Top + (workArea.Height - Height) / 2;
+    }
+
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
+        if (_ev.RecurrenceId is not null)
+        {
+            var dialog = new DeleteRecurrenceDialog
+            {
+                Owner = this
+            };
+            var result = dialog.ShowDialog();
+            if (result != true)
+            {
+                return;
+            }
+
+            DeletionScope = dialog.Scope;
+        }
+        else
+        {
+            DeletionScope = RecurrenceDeletionScope.Single;
+        }
+
         DeleteRequested = true;
         DialogResult = true;
     }
@@ -60,13 +118,14 @@ public partial class EventDetailsDialog : Window
 
         var title = TitleBox.Text.Trim();
         var resp = ResponsibleBox.Text.Trim();
+        var dept = DepartmentBox.Text.Trim();
         var status = StatusLabel.Text.Trim();
         var time = TimeBox.Text.Trim();
         var notes = NotesBox.Text.Trim();
 
         var statusValue = string.IsNullOrWhiteSpace(status) ? "Planejado" : status;
 
-        EditedData = new NewEventData(title, resp, statusValue, _plannedValue, string.IsNullOrWhiteSpace(time) ? null : time, notes);
+        EditedData = new NewEventData(title, resp, dept, statusValue, _plannedValue, string.IsNullOrWhiteSpace(time) ? null : time, notes);
         EditRequested = true;
         _isEditing = false;
         EditButton.Content = "Editar Evento";
@@ -126,6 +185,7 @@ public partial class EventDetailsDialog : Window
     {
         ApplyReadOnly(TitleBox, isReadOnly);
         ApplyReadOnly(ResponsibleBox, isReadOnly);
+        ApplyReadOnly(DepartmentBox, isReadOnly);
         ApplyReadOnly(TimeBox, isReadOnly);
         ApplyReadOnly(NotesBox, isReadOnly);
         ApplyReadOnly(PlannedBox, isReadOnly);

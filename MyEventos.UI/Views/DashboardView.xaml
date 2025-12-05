@@ -182,7 +182,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0 10 0 0">
+                                        <Grid Margin="0 16 0 0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
@@ -195,18 +195,18 @@
 
                                             <Grid Grid.RowSpan="2"
                                                   Grid.Column="0"
-                                                  Margin="0 0 12 0"
+                                                  Margin="0 0 16 0"
                                                   VerticalAlignment="Stretch">
-                                                <Rectangle Width="2"
+                                                <Rectangle Width="2.5"
                                                            Fill="{StaticResource Brush.Border}"
                                                            HorizontalAlignment="Center"
                                                            RadiusX="1"
                                                            RadiusY="1" />
-                                                <Ellipse Width="10"
-                                                         Height="10"
+                                                <Ellipse Width="12"
+                                                         Height="12"
                                                          Fill="{StaticResource Brush.Accent}"
                                                          Stroke="{StaticResource Brush.Surface}"
-                                                         StrokeThickness="2"
+                                                         StrokeThickness="2.5"
                                                          VerticalAlignment="Center"
                                                          HorizontalAlignment="Center" />
                                             </Grid>
@@ -214,11 +214,29 @@
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding Title}"
                                                            FontWeight="SemiBold"
-                                                           FontSize="14"
+                                                           FontSize="16"
                                                            Foreground="{StaticResource Brush.TextPrimary}" />
+                                                <TextBlock Text="{Binding Department}"
+                                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                                           FontSize="13"
+                                                           Margin="0 4 0 0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Department}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Department}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
                                                 <TextBlock Text="{Binding Responsible}"
                                                            Foreground="{StaticResource Brush.TextSecondary}"
-                                                           FontSize="12"
+                                                           FontSize="13"
                                                            Margin="0 2 0 0" />
                                             </StackPanel>
 
@@ -226,11 +244,13 @@
                                                         HorizontalAlignment="Right">
                                                 <TextBlock Text="{Binding Date, StringFormat=dd/MM}"
                                                            FontWeight="Bold"
+                                                           FontSize="14"
                                                            Foreground="{StaticResource Brush.TextPrimary}"
-                                                           HorizontalAlignment="Right" />
+                                                           HorizontalAlignment="Right"
+                                                           Margin="0 0 0 2" />
                                                 <TextBlock Text="{Binding Date, StringFormat=HH\\:mm}"
                                                            Foreground="{StaticResource Brush.TextSecondary}"
-                                                           FontSize="12"
+                                                           FontSize="13"
                                                            HorizontalAlignment="Right" />
                                             </StackPanel>
 
@@ -238,8 +258,9 @@
                                                        Grid.Column="1"
                                                        Text="{Binding Status}"
                                                        Foreground="{StaticResource Brush.TextSecondary}"
-                                                       Margin="0 4 0 0"
-                                                       FontStyle="Italic" />
+                                                       Margin="0 6 0 0"
+                                                       FontStyle="Italic"
+                                                       FontSize="13" />
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

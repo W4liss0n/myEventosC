@@ -4,8 +4,15 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="myEventos" Height="720" Width="1200"
+        Title="myEventos"
+        Width="1200"
+        Height="720"
+        MinWidth="1024"
+        MinHeight="640"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True"
         WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
         Background="{StaticResource Brush.Background}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
@@ -224,10 +231,37 @@
                             <TextBlock Text="Ano ativo"
                                        FontSize="12"
                                        Foreground="{StaticResource Brush.TextSecondary}" />
-                            <TextBlock Text="2026"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource Brush.TextPrimary}" />
+                            <StackPanel Orientation="Horizontal" Margin="0 4 0 0" VerticalAlignment="Center">
+                                <Button Content="-"
+                                        Width="26"
+                                        Height="26"
+                                        Padding="0"
+                                        Margin="0 0 6 0"
+                                        Command="{Binding DecreaseYearCommand}"
+                                        Background="{StaticResource Brush.Surface}"
+                                        BorderBrush="{StaticResource Brush.Border}"
+                                        Foreground="{StaticResource Brush.TextPrimary}"
+                                        ToolTip="Ano anterior" />
+                                <TextBox Width="64"
+                                         Height="28"
+                                         VerticalContentAlignment="Center"
+                                         TextAlignment="Center"
+                                         FontWeight="SemiBold"
+                                         FontSize="14"
+                                         BorderBrush="{StaticResource Brush.Border}"
+                                         Foreground="{StaticResource Brush.TextPrimary}"
+                                         Margin="0 0 6 0"
+                                         Text="{Binding YearState.Year, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Content="+"
+                                        Width="26"
+                                        Height="26"
+                                        Padding="0"
+                                        Command="{Binding IncreaseYearCommand}"
+                                        Background="{StaticResource Brush.Surface}"
+                                        BorderBrush="{StaticResource Brush.Border}"
+                                        Foreground="{StaticResource Brush.TextPrimary}"
+                                        ToolTip="Próximo ano" />
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Border>

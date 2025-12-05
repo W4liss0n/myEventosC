@@ -1,3 +1,4 @@
+using System;
 using Microsoft.EntityFrameworkCore;
 using MyEventos.Domain.Entities;
 
@@ -5,8 +6,11 @@ namespace MyEventos.Infrastructure;
 
 public class MyEventosContext : DbContext
 {
+    private static bool _eventosSchemaChecked;
+
     public MyEventosContext(DbContextOptions<MyEventosContext> options) : base(options)
     {
+        EnsureEventosSchema();
     }
 
     public DbSet<Cargo> Cargos => Set<Cargo>();
@@ -59,6 +63,7 @@ public class MyEventosContext : DbContext
             entity.ToTable("eventos");
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => new { e.AnoRef, e.MesRef }).HasDatabaseName("ix_evento_periodo");
+            entity.HasIndex(e => e.RecurrenceId).HasDatabaseName("ix_evento_recurrence");
 
             entity.Property(e => e.Data).IsRequired();
             entity.Property(e => e.AnoRef).IsRequired();
@@ -66,9 +71,11 @@ public class MyEventosContext : DbContext
             entity.Property(e => e.Descricao).HasMaxLength(200).IsRequired();
             entity.Property(e => e.Hora).HasMaxLength(16);
             entity.Property(e => e.Responsavel).HasMaxLength(120).IsRequired();
+            entity.Property(e => e.Departamento).HasMaxLength(120);
             entity.Property(e => e.ValorPrevisto).HasColumnType("decimal(12,2)").HasDefaultValue(0);
             entity.Property(e => e.ValorConcreto).HasColumnType("decimal(12,2)");
             entity.Property(e => e.Status).HasMaxLength(20).HasDefaultValue("planejado");
+            entity.Property(e => e.RecurrenceId);
             entity.Property(e => e.Observacoes).HasMaxLength(500);
             entity.Property(e => e.ObservacoesFinanceiras).HasMaxLength(500);
         });
@@ -80,5 +87,43 @@ public class MyEventosContext : DbContext
     {
         var dbPath = DatabasePath.EnsureAndGetPath();
         return $"Data Source={dbPath}";
+    }
+
+    private void EnsureEventosSchema()
+    {
+        if (_eventosSchemaChecked) return;
+        _eventosSchemaChecked = true;
+
+        try
+        {
+            Database.OpenConnection();
+            using var command = Database.GetDbConnection().CreateCommand();
+            command.CommandText = "PRAGMA table_info('eventos');";
+            using var reader = command.ExecuteReader();
+            var hasDepartamento = false;
+            while (reader.Read())
+            {
+                if (reader["name"]?.ToString()?.Equals("Departamento", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    hasDepartamento = true;
+                    break;
+                }
+            }
+            reader.Close();
+
+            if (!hasDepartamento)
+            {
+                command.CommandText = "ALTER TABLE eventos ADD COLUMN Departamento TEXT;";
+                command.ExecuteNonQuery();
+            }
+        }
+        catch
+        {
+            // no-op: evita falha de inicialização se tabela ainda não existir
+        }
+        finally
+        {
+            Database.CloseConnection();
+        }
     }
 }
