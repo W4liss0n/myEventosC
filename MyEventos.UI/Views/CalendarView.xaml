@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="clr-namespace:MyEventos.UI.Converters"
              xmlns:ip="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:app="clr-namespace:MyEventos.Application;assembly=MyEventos.Application"
              xmlns:helpers="clr-namespace:MyEventos.UI.Helpers"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
@@ -259,13 +260,13 @@
                                     </StackPanel>
 
                                     <UniformGrid Grid.Row="1" Columns="7" Margin="0 8 0 6">
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Sunday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Monday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Tuesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Wednesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Thursday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Friday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Saturday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Sunday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Monday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Tuesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Wednesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Thursday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Friday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static app:WeekdayInfos.Saturday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
                                     </UniformGrid>
 
                                     <ItemsControl Grid.Row="2" ItemsSource="{Binding Days}">

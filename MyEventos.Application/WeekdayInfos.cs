@@ -1,6 +1,6 @@
 using System;
 
-namespace MyEventos.UI.Helpers;
+namespace MyEventos.Application;
 
 public static class WeekdayInfos
 {
