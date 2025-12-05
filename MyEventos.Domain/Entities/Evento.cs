@@ -31,7 +31,7 @@ public class Evento
     public decimal? ValorConcreto { get; set; }
 
     [MaxLength(20)]
-    public string Status { get; set; } = "planejado";
+    public string Status { get; set; } = EventoStatusHelper.DefaultStorage;
 
     public Guid? RecurrenceId { get; set; }
 

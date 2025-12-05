@@ -4,22 +4,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyEventos.Application;
 using MyEventos.Application.Services;
 
 namespace MyEventos.UI.ViewModels;
 
-public partial class FinanceViewModel : BaseViewModel
+public partial class FinanceViewModel : YearAwareViewModel
 {
     private readonly OrcamentoService _orcamentoService;
-    private readonly ActiveYearState _yearState;
     private readonly SemaphoreSlim _saveSemaphore = new(1, 1);
     private CancellationTokenSource? _autoSaveCts;
     private bool _isLoading;
 
-    public string[] MonthLabels { get; } = new[]
-    {
-        "Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"
-    };
+    public IReadOnlyList<string> MonthLabels { get; } = MonthInfos.All.Select(m => m.Abbrev).ToList();
 
     [ObservableProperty]
     private decimal _valorMotorista;
@@ -31,22 +28,13 @@ public partial class FinanceViewModel : BaseViewModel
     public ObservableCollection<decimal> TotaisMes { get; } = new(Enumerable.Repeat(0m, 12));
     public ObservableCollection<MonthTotalItem> TotaisMesDetalhados { get; } = new();
 
-    public int Year
-    {
-        get => _year;
-        private set => SetProperty(ref _year, value);
-    }
-    private int _year;
-
     public IAsyncRelayCommand LoadCommand { get; }
     public IAsyncRelayCommand SaveCommand { get; }
 
     public FinanceViewModel(OrcamentoService orcamentoService, ActiveYearState yearState)
+        : base(yearState)
     {
         _orcamentoService = orcamentoService;
-        _yearState = yearState;
-        Year = _yearState.Year;
-        _yearState.PropertyChanged += OnYearChanged;
 
         Rows.Add(new MonthRow("Ajudantes"));
         Rows.Add(new MonthRow("Motoristas"));
@@ -61,21 +49,17 @@ public partial class FinanceViewModel : BaseViewModel
             row.Attach();
         }
 
-        for (var i = 0; i < MonthLabels.Length; i++)
+        foreach (var month in MonthInfos.All)
         {
-            TotaisMesDetalhados.Add(new MonthTotalItem(MonthLabels[i]));
+            TotaisMesDetalhados.Add(new MonthTotalItem(month.Abbrev));
         }
 
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         SaveCommand = new AsyncRelayCommand(SaveAsync);
     }
 
-    private async void OnYearChanged(object? sender, PropertyChangedEventArgs e)
+    protected override async Task ReloadAsync()
     {
-        if (e.PropertyName != nameof(ActiveYearState.Year))
-            return;
-
-        Year = _yearState.Year;
         if (LoadCommand.CanExecute(null))
         {
             await LoadCommand.ExecuteAsync(null);
@@ -94,10 +78,11 @@ public partial class FinanceViewModel : BaseViewModel
             SetRowValues(Rows[0], snap.QuantidadesAjudantes);
             SetRowValues(Rows[1], snap.QuantidadesMotoristas);
 
-            for (var i = 0; i < 12; i++)
+            foreach (var pair in MonthInfos.All.Select((month, idx) => (month, idx)))
             {
-                TotaisMes[i] = snap.TotaisMes[i];
-                TotaisMesDetalhados[i].Value = snap.TotaisMes[i];
+                var (_, idx) = pair;
+                TotaisMes[idx] = snap.TotaisMes[idx];
+                TotaisMesDetalhados[idx].Value = snap.TotaisMes[idx];
             }
         }
         finally
@@ -164,14 +149,15 @@ public partial class FinanceViewModel : BaseViewModel
 
     private void RecalculateTotals()
     {
-        for (var i = 0; i < 12; i++)
+        foreach (var pair in MonthInfos.All.Select((month, idx) => (month, idx)))
         {
-            var ajud = Rows[0].GetValue(i);
-            var mot = Rows[1].GetValue(i);
-            TotaisMes[i] = ajud * ValorAjudante + mot * ValorMotorista;
-            if (i < TotaisMesDetalhados.Count)
+            var (_, idx) = pair;
+            var ajud = Rows[0].GetValue(idx);
+            var mot = Rows[1].GetValue(idx);
+            TotaisMes[idx] = ajud * ValorAjudante + mot * ValorMotorista;
+            if (idx < TotaisMesDetalhados.Count)
             {
-                TotaisMesDetalhados[i].Value = TotaisMes[i];
+                TotaisMesDetalhados[idx].Value = TotaisMes[idx];
             }
         }
     }

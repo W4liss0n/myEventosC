@@ -5,51 +5,37 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MyEventos.Application.Services;
 using MyEventos.Domain.Entities;
+using MyEventos.UI.Helpers;
 
 namespace MyEventos.UI.ViewModels;
 
-public partial class DashboardViewModel : BaseViewModel
+public partial class DashboardViewModel : YearAwareViewModel
 {
     private readonly EventoService _eventoService;
     private readonly OrcamentoService _orcamentoService;
-    private readonly ActiveYearState _yearState;
 
     [ObservableProperty] private int _concludedCount;
     [ObservableProperty] private decimal _budgetTotal;
     [ObservableProperty] private decimal _actualTotal;
 
-    public ObservableCollection<UpcomingEventItem> Upcoming { get; } = new();
+    public ObservableCollection<EventDisplay> Upcoming { get; } = new();
 
     public IAsyncRelayCommand LoadCommand { get; }
 
-    public int Year
-    {
-        get => _year;
-        private set => SetProperty(ref _year, value);
-    }
-    private int _year;
     public DateOnly Today { get; } = DateOnly.FromDateTime(DateTime.Today);
 
     public DashboardViewModel(EventoService eventoService, OrcamentoService orcamentoService, ActiveYearState yearState)
+        : base(yearState)
     {
         _eventoService = eventoService;
         _orcamentoService = orcamentoService;
-        _yearState = yearState;
-        Year = _yearState.Year;
-        _yearState.PropertyChanged += OnYearChanged;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
     }
 
-    private async void OnYearChanged(object? sender, PropertyChangedEventArgs e)
+    protected override async Task ReloadAsync()
     {
-        if (e.PropertyName != nameof(ActiveYearState.Year))
-            return;
-
-        Year = _yearState.Year;
         if (LoadCommand.CanExecute(null))
-        {
             await LoadCommand.ExecuteAsync(null);
-        }
     }
 
     private async Task LoadAsync()
@@ -71,28 +57,7 @@ public partial class DashboardViewModel : BaseViewModel
 
         foreach (var ev in events)
         {
-            Upcoming.Add(new UpcomingEventItem(
-                BuildDateTime(ev),
-                ev.Descricao,
-                ev.Responsavel,
-                ev.Departamento ?? string.Empty,
-                ev.Status ?? "Planejado"));
+            Upcoming.Add(EventoDisplayMapper.ToDisplay(ev));
         }
-    }
-
-    private static DateTime BuildDateTime(Evento ev)
-    {
-        var date = ev.Data.ToDateTime(TimeOnly.MinValue);
-        if (string.IsNullOrWhiteSpace(ev.Hora))
-            return date;
-
-        if (TimeSpan.TryParse(ev.Hora, out var time))
-        {
-            return ev.Data.ToDateTime(TimeOnly.FromTimeSpan(time));
-        }
-
-        return date;
     }
 }
-
-public record UpcomingEventItem(DateTime Date, string Title, string Responsible, string Department, string Status);

@@ -1,17 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using MyEventos.Application;
+using MyEventos.Application.Extensions;
 using MyEventos.Domain.Entities;
 using MyEventos.Infrastructure;
 
 namespace MyEventos.Application.Services;
-
-public static class MonthLabels
-{
-    public static readonly string[] Labels = new[]
-    {
-        "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
-    };
-}
 
 public class EventoService
 {
@@ -37,13 +30,15 @@ public class EventoService
         Guid? recurrenceId = null,
         CancellationToken ct = default)
     {
+        var statusValue = EventoStatusHelper.ToStorageString(EventoStatusHelper.FromString(status));
+
         var evt = new Evento
         {
             Data = new DateOnly(year, month, day),
             Descricao = titulo,
             Responsavel = responsavel,
             Departamento = departamento,
-            Status = status,
+            Status = statusValue,
             Hora = hora,
             ValorPrevisto = valorPrevisto,
             ValorConcreto = valorConcreto,
@@ -102,7 +97,7 @@ public class EventoService
         var evt = await _ctx.Eventos.FindAsync(new object?[] { id }, ct);
         if (evt is null) return null;
 
-        if (status is not null) evt.Status = status;
+        if (status is not null) evt.Status = EventoStatusHelper.ToStorageString(EventoStatusHelper.FromString(status));
         if (valorConcreto is not null) evt.ValorConcreto = Math.Max(0, valorConcreto.Value);
         if (descricao is not null) evt.Descricao = descricao;
         if (responsavel is not null) evt.Responsavel = responsavel;
@@ -140,13 +135,13 @@ public class EventoService
     {
         var query = _ctx.Eventos
             .Where(e => e.Data >= start)
+            .WhereActive()
             .OrderBy(e => e.Data)
             .ThenBy(e => e.Hora);
 
         var events = new List<Evento>();
         await foreach (var ev in query.AsAsyncEnumerable().WithCancellation(ct))
         {
-            if (IsCancelled(ev.Status)) continue;
             events.Add(ev);
             if (events.Count >= limit) break;
         }
@@ -156,6 +151,7 @@ public class EventoService
     public async Task<List<Evento>> ListLatestAsync(int limit = 8, CancellationToken ct = default)
     {
         var raw = await _ctx.Eventos
+            .WhereActive()
             .OrderByDescending(e => e.Data)
             .ThenByDescending(e => e.Hora)
             .Take(limit * 2)
@@ -164,7 +160,6 @@ public class EventoService
         var events = new List<Evento>();
         foreach (var ev in raw)
         {
-            if (IsCancelled(ev.Status)) continue;
             events.Add(ev);
             if (events.Count >= limit) break;
         }
@@ -173,42 +168,35 @@ public class EventoService
 
     public async Task<int> CountConcludedAsync(int year, CancellationToken ct = default)
     {
-        var events = await _ctx.Eventos.Where(e => e.AnoRef == year).ToListAsync(ct);
-        var count = 0;
-        foreach (var ev in events)
-        {
-            if (IsCancelled(ev.Status)) continue;
-            if ((ev.Status ?? string.Empty).Contains("realiz", StringComparison.OrdinalIgnoreCase))
-                count++;
-        }
-        return count;
+        return await _ctx.Eventos
+            .Where(e => e.AnoRef == year)
+            .WhereCompleted()
+            .CountAsync(ct);
     }
 
     public async Task<List<MonthSummary>> SummariesByMonthAsync(int year, CancellationToken ct = default)
     {
         var summaries = new List<MonthSummary>();
-        for (var month = 1; month <= 12; month++)
+        foreach (var month in MonthInfos.All)
         {
             var events = await _ctx.Eventos
-                .Where(e => e.AnoRef == year && e.MesRef == month)
+                .Where(e => e.AnoRef == year && e.MesRef == month.Index)
+                .WhereActive()
                 .ToListAsync(ct);
             decimal planned = 0;
             decimal actual = 0;
             var count = 0;
             foreach (var ev in events)
             {
-                if (IsCancelled(ev.Status)) continue;
                 planned += ev.ValorPrevisto;
                 if (ev.ValorConcreto is not null) actual += ev.ValorConcreto.Value;
                 count++;
             }
-            summaries.Add(new MonthSummary(MonthLabels.Labels[month - 1], planned, actual, count));
+
+            summaries.Add(new MonthSummary(month.Name, planned, actual, count));
         }
         return summaries;
     }
-
-    private static bool IsCancelled(string? status)
-        => (status ?? string.Empty).Contains("cancel", StringComparison.OrdinalIgnoreCase);
 }
 
 public record MonthSummary(string Month, decimal Planned, decimal Actual, int Events);

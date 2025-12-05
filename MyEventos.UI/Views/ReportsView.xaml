@@ -10,6 +10,7 @@
         <conv:ZeroFallbackConverter x:Key="ZeroFallbackConverter" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <conv:StatusToBrushConverter x:Key="StatusBrush" />
     </UserControl.Resources>
 
     <Grid Background="{StaticResource Brush.Background}" Margin="20">
@@ -313,7 +314,7 @@
                                                                Foreground="{StaticResource Brush.TextPrimary}" />
                                                     <TextBlock Text="{Binding Status}"
                                                                FontSize="12"
-                                                               Foreground="{StaticResource Brush.TextSecondary}" />
+                                                               Foreground="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Foreground}" />
                                                 </StackPanel>
                                             </StackPanel>
 

@@ -3,12 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="clr-namespace:MyEventos.UI.Converters"
              xmlns:ip="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:helpers="clr-namespace:MyEventos.UI.Helpers"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
         <conv:SelectedMonthIndexComparer x:Key="MonthIndexComparer" />
+        <conv:StatusToBrushConverter x:Key="StatusBrush" />
 
         <Style x:Key="MonthCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
@@ -122,27 +124,7 @@
                                     <Border Grid.Column="0"
                                             Width="4"
                                             CornerRadius="2"
-                                            Background="{StaticResource Brush.Accent}">
-                                        <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                            <Setter Property="Background" Value="#ef4444" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                            <Setter Property="Background" Value="#22c55e" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Concluído">
-                                                            <Setter Property="Background" Value="#22c55e" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                            <Setter Property="Background" Value="#22c55e" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
+                                            Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Stripe}" />
                                     <StackPanel Grid.Column="1" Margin="10 0 0 0">
                                         <TextBlock Text="{Binding Title}"
                                                    FontWeight="SemiBold"
@@ -195,57 +177,18 @@
                                             <Border Margin="8 0 0 0"
                                                     Padding="6 2"
                                                     CornerRadius="8"
-                                                    Background="Transparent"
-                                                    BorderBrush="#bfdbfe"
+                                                    Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Background}"
+                                                    BorderBrush="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Border}"
                                                     BorderThickness="1">
                                                 <TextBlock Text="{Binding Status}"
                                                            FontSize="11"
                                                            FontWeight="SemiBold">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#1d4ed8" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                                    <Setter Property="Foreground" Value="#b91c1c" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                                    <Setter Property="Foreground" Value="#15803d" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Status}" Value="Concluído">
-                                                                    <Setter Property="Foreground" Value="#15803d" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                                    <Setter Property="Foreground" Value="#15803d" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
+                                                            <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Foreground}" />
                                                         </Style>
                                                     </TextBlock.Style>
                                                 </TextBlock>
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="Transparent" />
-                                                        <Setter Property="BorderBrush" Value="#bfdbfe" />
-                                                        <Setter Property="BorderThickness" Value="1" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                                <Setter Property="Background" Value="#fee2e2" />
-                                                                <Setter Property="BorderBrush" Value="#fecdd3" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                                <Setter Property="Background" Value="#dcfce7" />
-                                                                <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Concluído">
-                                                                <Setter Property="Background" Value="#dcfce7" />
-                                                                <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                                <Setter Property="Background" Value="#dcfce7" />
-                                                                <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
                                             </Border>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Notes}"
@@ -316,13 +259,13 @@
                                     </StackPanel>
 
                                     <UniformGrid Grid.Row="1" Columns="7" Margin="0 8 0 6">
-                                        <TextBlock Text="DOM" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="SEG" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="TER" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="QUA" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="QUI" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="SEX" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="SÁB" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Sunday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Monday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Tuesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Wednesday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Thursday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Friday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Static helpers:WeekdayInfos.Saturday}" FontWeight="Bold" Foreground="{StaticResource Brush.TextSecondary}" HorizontalAlignment="Center" />
                                     </UniformGrid>
 
                                     <ItemsControl Grid.Row="2" ItemsSource="{Binding Days}">
@@ -624,28 +567,8 @@
 
                                 <Border x:Name="StatusStripe"
                                         Grid.Column="0"
-                                        Background="#bfdbfe"
-                                        CornerRadius="6 0 0 6">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#bfdbfe" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                    <Setter Property="Background" Value="#fca5a5" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                    <Setter Property="Background" Value="#86efac" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Status}" Value="Conclu?do">
-                                                    <Setter Property="Background" Value="#86efac" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                    <Setter Property="Background" Value="#86efac" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                </Border>
+                                        Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Stripe}"
+                                        CornerRadius="6 0 0 6" />
 
                                 <Grid Grid.Column="1" Margin="10 0 0 0">
                                     <Grid.RowDefinitions>
@@ -669,7 +592,7 @@
                                                    TextTrimming="CharacterEllipsis" />
 
                                         <Border Grid.Column="1"
-                                                Background="#eff6ff"
+                                                Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Background}"
                                                 CornerRadius="8"
                                                 Padding="8 3"
                                                 Margin="8 0 0 0"
@@ -681,47 +604,15 @@
                                                    TextTrimming="CharacterEllipsis">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#1d4ed8" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                            <Setter Property="Foreground" Value="#b91c1c" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                            <Setter Property="Foreground" Value="#15803d" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Concluído">
-                                                            <Setter Property="Foreground" Value="#15803d" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                            <Setter Property="Foreground" Value="#15803d" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
+                                                    <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Foreground}" />
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#eff6ff" />
-                                                <Setter Property="BorderBrush" Value="#93c5fd" />
+                                                <Setter Property="Background" Value="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Background}" />
+                                                <Setter Property="BorderBrush" Value="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Border}" />
                                                 <Setter Property="BorderThickness" Value="1" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Cancelado">
-                                                        <Setter Property="Background" Value="#fee2e2" />
-                                                        <Setter Property="BorderBrush" Value="#fecdd3" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Realizado">
-                                                        <Setter Property="Background" Value="#dcfce7" />
-                                                        <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Concluído">
-                                                        <Setter Property="Background" Value="#dcfce7" />
-                                                        <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Concluido">
-                                                        <Setter Property="Background" Value="#dcfce7" />
-                                                        <Setter Property="BorderBrush" Value="#bbf7d0" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
                                             </Style>
                                         </Border.Style>
                                         </Border>

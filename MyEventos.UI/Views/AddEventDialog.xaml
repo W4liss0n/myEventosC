@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ip="http://metro.mahapps.com/winfx/xaml/iconpacks"
         xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
+        xmlns:helpers="clr-namespace:MyEventos.UI.Helpers"
         Title="Novo evento"
         SizeToContent="WidthAndHeight"
         Width="900"
@@ -152,9 +153,7 @@
                                     <TextBox x:Name="TimeBox"
                                              Padding="10 8"
                                              MaxLength="5"
-                                             PreviewTextInput="TimeBox_PreviewTextInput"
-                                             TextChanged="TimeBox_TextChanged"
-                                             LostFocus="TimeBox_LostFocus"
+                                             helpers:InputBehaviors.TimeMaskEnabled="True"
                                              GotFocus="SelectAllOnFocus"
                                              VerticalAlignment="Center" />
                                 </DockPanel>
@@ -167,6 +166,7 @@
                                     <ip:PackIconMaterial Kind="Cash" Width="18" Height="18" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 0 8 0" VerticalAlignment="Center"/>
                                     <TextBox x:Name="ValueBox"
                                              Padding="10 8"
+                                             helpers:InputBehaviors.CurrencyRegisterEnabled="True"
                                              VerticalAlignment="Center" />
                                 </DockPanel>
                             </StackPanel>

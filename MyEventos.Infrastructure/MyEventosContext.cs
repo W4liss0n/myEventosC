@@ -74,7 +74,7 @@ public class MyEventosContext : DbContext
             entity.Property(e => e.Departamento).HasMaxLength(120);
             entity.Property(e => e.ValorPrevisto).HasColumnType("decimal(12,2)").HasDefaultValue(0);
             entity.Property(e => e.ValorConcreto).HasColumnType("decimal(12,2)");
-            entity.Property(e => e.Status).HasMaxLength(20).HasDefaultValue("planejado");
+            entity.Property(e => e.Status).HasMaxLength(20).HasDefaultValue(EventoStatusHelper.DefaultStorage);
             entity.Property(e => e.RecurrenceId);
             entity.Property(e => e.Observacoes).HasMaxLength(500);
             entity.Property(e => e.ObservacoesFinanceiras).HasMaxLength(500);

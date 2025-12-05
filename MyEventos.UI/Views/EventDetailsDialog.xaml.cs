@@ -1,9 +1,11 @@
 using System;
 using System.Windows;
-using MyEventos.UI.ViewModels;
 using System.Globalization;
 using System.Windows.Controls;
 using System.Windows.Media;
+using MyEventos.Domain.Entities;
+using MyEventos.UI.ViewModels;
+using MyEventos.UI.Helpers;
 
 namespace MyEventos.UI.Views;
 
@@ -35,6 +37,7 @@ public partial class EventDetailsDialog : Window
         NotesBox.Text = string.IsNullOrWhiteSpace(ev.Notes) ? string.Empty : ev.Notes;
         PlannedBox.Text = ev.PlannedValue.ToString("N2");
         _plannedValue = ev.PlannedValue;
+        QuickStatusCombo.ItemsSource = StatusPalette.DisplayNames;
         QuickStatusCombo.SelectedIndex = StatusToIndex(ev.Status);
         QuickActualValueBox.Text = ev.ActualValue.HasValue ? ev.ActualValue.Value.ToString("N2") : string.Empty;
         Helpers.CurrencyInputHelper.AttachRegisterStyle(QuickActualValueBox, CultureInfo.CurrentCulture);
@@ -119,11 +122,10 @@ public partial class EventDetailsDialog : Window
         var title = TitleBox.Text.Trim();
         var resp = ResponsibleBox.Text.Trim();
         var dept = DepartmentBox.Text.Trim();
-        var status = StatusLabel.Text.Trim();
+        var statusEnum = EventoStatusHelper.FromString(StatusLabel.Text.Trim());
+        var statusValue = EventoStatusHelper.ToDisplayName(statusEnum);
         var time = TimeBox.Text.Trim();
         var notes = NotesBox.Text.Trim();
-
-        var statusValue = string.IsNullOrWhiteSpace(status) ? "Planejado" : status;
 
         EditedData = new NewEventData(title, resp, dept, statusValue, _plannedValue, string.IsNullOrWhiteSpace(time) ? null : time, notes);
         EditRequested = true;
@@ -137,7 +139,7 @@ public partial class EventDetailsDialog : Window
 
     private void QuickUpdate_Click(object sender, RoutedEventArgs e)
     {
-        var status = (QuickStatusCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Planejado";
+        var status = GetSelectedStatus();
         decimal? valor = null;
         if (decimal.TryParse(QuickActualValueBox.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var v))
         {
@@ -151,7 +153,7 @@ public partial class EventDetailsDialog : Window
 
     private void SaveAndClose_Click(object sender, RoutedEventArgs e)
     {
-        var status = (QuickStatusCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _ev.Status ?? "Planejado";
+        var status = GetSelectedStatus();
         decimal? valor = null;
         if (decimal.TryParse(QuickActualValueBox.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var parsed))
         {
@@ -172,13 +174,24 @@ public partial class EventDetailsDialog : Window
         DialogResult = true;
     }
 
+    private string GetSelectedStatus()
+    {
+        var selected = QuickStatusCombo.SelectedItem as string
+                       ?? (QuickStatusCombo.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                       ?? _ev.Status
+                       ?? "Planejado";
+
+        return EventoStatusHelper.ToDisplayName(EventoStatusHelper.FromString(selected));
+    }
+
     private static int StatusToIndex(string status)
     {
-        var s = status.ToLowerInvariant();
-        if (s.Contains("concl")) return 1;
-        if (s.Contains("realiz")) return 1;
-        if (s.Contains("cancel")) return 2;
-        return 0;
+        return EventoStatusHelper.FromString(status) switch
+        {
+            EventoStatus.Concluido => 1,
+            EventoStatus.Cancelado => 2,
+            _ => 0
+        };
     }
 
     private void SetReadOnly(bool isReadOnly)

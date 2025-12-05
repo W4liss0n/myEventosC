@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ip="http://metro.mahapps.com/winfx/xaml/iconpacks"
         xmlns:sys="clr-namespace:System.Windows;assembly=PresentationFramework"
+        xmlns:helpers="clr-namespace:MyEventos.UI.Helpers"
+        xmlns:conv="clr-namespace:MyEventos.UI.Converters"
         Title="Detalhes do evento"
         SizeToContent="WidthAndHeight"
         Width="640"
@@ -44,6 +46,7 @@
             <GradientStop Color="#0EA5E9" Offset="0" />
             <GradientStop Color="#2563EB" Offset="1" />
         </LinearGradientBrush>
+        <conv:StatusToBrushConverter x:Key="StatusBrush" />
     </Window.Resources>
 
     <Grid x:Name="RootLayout">
@@ -69,8 +72,16 @@
                             <TextBlock x:Name="DateLabel" FontSize="12" Foreground="#E2F3FF"/>
                         </StackPanel>
                     </StackPanel>
-                    <Border Grid.Column="2" Padding="10 6" CornerRadius="10" HorizontalAlignment="Right" Background="Transparent" BorderBrush="Transparent" BorderThickness="0">
-                        <TextBlock x:Name="StatusLabel" Foreground="White" FontWeight="SemiBold" />
+                    <Border Grid.Column="2"
+                            Padding="10 6"
+                            CornerRadius="10"
+                            HorizontalAlignment="Right"
+                            Background="{Binding Text, ElementName=StatusLabel, Converter={StaticResource StatusBrush}, ConverterParameter=Background}"
+                            BorderBrush="{Binding Text, ElementName=StatusLabel, Converter={StaticResource StatusBrush}, ConverterParameter=Border}"
+                            BorderThickness="1">
+                        <TextBlock x:Name="StatusLabel"
+                                   Foreground="{Binding Text, ElementName=StatusLabel, Converter={StaticResource StatusBrush}, ConverterParameter=Foreground}"
+                                   FontWeight="SemiBold" />
                     </Border>
                 </Grid>
             </Border>
@@ -122,7 +133,7 @@
                         <TextBlock Text="Horário (hh:mm)" Style="{StaticResource FieldLabel}" />
                         <DockPanel LastChildFill="True" VerticalAlignment="Center">
                             <ip:PackIconMaterial Kind="ClockOutline" Width="18" Height="18" Foreground="{StaticResource Brush.TextSecondary}" Margin="0 0 8 0" VerticalAlignment="Center"/>
-                            <TextBox x:Name="TimeBox" Style="{StaticResource FieldBox}" IsReadOnly="True" />
+                            <TextBox x:Name="TimeBox" Style="{StaticResource FieldBox}" IsReadOnly="True" helpers:InputBehaviors.TimeMaskEnabled="True" />
                         </DockPanel>
                     </StackPanel>
                 </Border>
@@ -150,17 +161,11 @@
                     <UniformGrid Columns="2" Rows="1" Margin="0 4 0 0">
                         <StackPanel Margin="0 0 8 0">
                             <TextBlock Text="Status" Style="{StaticResource FieldLabel}" />
-                            <ComboBox x:Name="QuickStatusCombo" Padding="10 8">
-                                <ComboBox.Items>
-                                    <ComboBoxItem Content="Planejado"/>
-                                    <ComboBoxItem Content="Concluído"/>
-                                    <ComboBoxItem Content="Cancelado"/>
-                                </ComboBox.Items>
-                            </ComboBox>
+                            <ComboBox x:Name="QuickStatusCombo" Padding="10 8"/>
                         </StackPanel>
                         <StackPanel Margin="8 0 0 0">
                             <TextBlock Text="Valor realizado" Style="{StaticResource FieldLabel}" />
-                            <TextBox x:Name="QuickActualValueBox" Padding="10 8" />
+                            <TextBox x:Name="QuickActualValueBox" Padding="10 8" helpers:InputBehaviors.CurrencyRegisterEnabled="True" />
                         </StackPanel>
                     </UniformGrid>
                     <Button Content="Aplicar atualização" Padding="14 8" HorizontalAlignment="Right" Click="QuickUpdate_Click" Margin="0 4 0 0" Visibility="Collapsed"/>

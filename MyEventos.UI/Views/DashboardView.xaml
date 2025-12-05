@@ -4,6 +4,7 @@
              xmlns:conv="clr-namespace:MyEventos.UI.Converters">
     <UserControl.Resources>
         <conv:ZeroFallbackConverter x:Key="ZeroFallbackConverter" FallbackValue="1" />
+        <conv:StatusToBrushConverter x:Key="StatusBrush" />
 
         <Style x:Key="CardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
@@ -257,7 +258,7 @@
                                             <TextBlock Grid.Row="1"
                                                        Grid.Column="1"
                                                        Text="{Binding Status}"
-                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       Foreground="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=Foreground}"
                                                        Margin="0 6 0 0"
                                                        FontStyle="Italic"
                                                        FontSize="13" />

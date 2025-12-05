@@ -31,9 +31,10 @@ public class OrcamentoService
         var driver = cargos["Motorista"];
         var helper = cargos["Ajudante"];
 
-        for (var idx = 0; idx < 12; idx++)
+        foreach (var month in MonthInfos.All)
         {
-            var mes = idx + 1;
+            var idx = month.Index - 1;
+            var mes = month.Index;
             var orc = await _ctx.OrcamentosMensais
                 .Include(o => o.Cargos)
                 .FirstOrDefaultAsync(o => o.Ano == year && o.Mes == mes, ct);

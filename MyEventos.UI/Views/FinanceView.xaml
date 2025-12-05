@@ -1,6 +1,7 @@
 <UserControl x:Class="MyEventos.UI.Views.FinanceView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:MyEventos.UI.Helpers"
              Language="pt-BR">
     <UserControl.Resources>
         <Style x:Key="CardStyle" TargetType="Border">
@@ -86,6 +87,7 @@
                         <TextBox x:Name="MotoristaInput"
                                  Style="{StaticResource SoftTextBox}"
                                  Text="{Binding ValorMotorista, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"
+                                 helpers:InputBehaviors.CurrencyRegisterEnabled="True"
                                  HorizontalContentAlignment="Left"
                                  TextAlignment="Left" />
                     </StackPanel>
@@ -94,6 +96,7 @@
                         <TextBox x:Name="AjudanteInput"
                                  Style="{StaticResource SoftTextBox}"
                                  Text="{Binding ValorAjudante, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ConverterCulture=pt-BR}"
+                                 helpers:InputBehaviors.CurrencyRegisterEnabled="True"
                                  HorizontalContentAlignment="Left"
                                  TextAlignment="Left" />
                     </StackPanel>
@@ -137,18 +140,18 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <UniformGrid Grid.Row="1" Columns="12">
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[0], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[1], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[2], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[3], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[4], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[5], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[6], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[7], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[8], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[9], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[10], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
-                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[11], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[0], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[1], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[2], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[3], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[4], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[5], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[6], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[7], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[8], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[9], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[10], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
+                                        <TextBox Style="{StaticResource SoftTextBox}" Text="{Binding Values[11], Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="2" HorizontalContentAlignment="Center" helpers:InputBehaviors.DigitsOnlyEnabled="True"/>
                                     </UniformGrid>
                                 </Grid>
                             </StackPanel>

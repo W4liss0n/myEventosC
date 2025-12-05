@@ -2,31 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyEventos.Application;
 using MyEventos.Application.Services;
 using MyEventos.Domain.Entities;
+using MyEventos.UI.Helpers;
 
 namespace MyEventos.UI.ViewModels;
 
-public partial class CalendarViewModel : BaseViewModel
+public partial class CalendarViewModel : YearAwareViewModel
 {
     private readonly EventoService _eventoService;
-    private readonly ActiveYearState _yearState;
     private readonly Dictionary<string, List<CalendarEventItem>> _monthEventsCache = new();
 
     public ObservableCollection<MonthCardItem> Months { get; } = new();
     public ObservableCollection<DayItem> Days { get; } = new();
-    public int Year
-    {
-        get => _year;
-        private set => SetProperty(ref _year, value);
-    }
-    private int _year;
-    public IReadOnlyList<MonthTab> MonthTabs { get; } = MonthLabels.Labels
-        .Select((l, i) => new MonthTab(i, l[..3]))
+    public IReadOnlyList<MonthTab> MonthTabs { get; } = MonthInfos.All
+        .Select(m => new MonthTab(m.Index - 1, m.Abbrev))
         .ToList();
 
     public IAsyncRelayCommand LoadCommand { get; }
@@ -37,11 +31,9 @@ public partial class CalendarViewModel : BaseViewModel
     [ObservableProperty] private string _currentMonthTitle = string.Empty;
 
     public CalendarViewModel(EventoService eventoService, ActiveYearState yearState)
+        : base(yearState)
     {
         _eventoService = eventoService;
-        _yearState = yearState;
-        Year = _yearState.Year;
-        _yearState.PropertyChanged += OnYearStateChanged;
         SelectedMonthIndex = DateTime.Now.Month - 1;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         BackToMonthsCommand = new AsyncRelayCommand(BackToMonthsAsync);
@@ -53,25 +45,10 @@ public partial class CalendarViewModel : BaseViewModel
                 return;
             await CreateEventAsync(_currentDayForEvent, data);
         });
-        CurrentMonthTitle = $"Agenda de {MonthLabels.Labels[SelectedMonthIndex]} ({Year})";
+        CurrentMonthTitle = $"Agenda de {MonthInfos.All[SelectedMonthIndex].Name} ({Year})";
     }
 
     private DayItem? _currentDayForEvent;
-
-    private async void OnYearStateChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName != nameof(ActiveYearState.Year))
-            return;
-
-        Year = _yearState.Year;
-        _monthEventsCache.Clear();
-        Months.Clear();
-        Days.Clear();
-        if (LoadCommand.CanExecute(null))
-        {
-            await LoadCommand.ExecuteAsync(null);
-        }
-    }
 
     private async Task LoadAsync()
     {
@@ -93,10 +70,10 @@ public partial class CalendarViewModel : BaseViewModel
             var next = await GetMonthEventsAsync(nextDate.Year, nextDate.Month);
             var combined = current.Concat(prev).Concat(next).ToList();
 
-            Debug.WriteLine($"[Calendar] Month {i} '{MonthLabels.Labels[i - 1]}' events: {current.Count}");
+            Debug.WriteLine($"[Calendar] Month {i} '{MonthInfos.All[i - 1].Name}' events: {current.Count}");
             var daysPreview = BuildMonthPreview(Year, i, combined);
             monthCards.Add(new MonthCardItem(
-                MonthLabels.Labels[i - 1],
+                MonthInfos.All[i - 1].Name,
                 current.Count,
                 daysPreview,
                 current));
@@ -111,12 +88,22 @@ public partial class CalendarViewModel : BaseViewModel
         IsMonthsView = true;
         Debug.WriteLine("[Calendar] LoadAsync end");
     }
+    protected override async Task ReloadAsync()
+    {
+        _monthEventsCache.Clear();
+        Months.Clear();
+        Days.Clear();
+        if (LoadCommand.CanExecute(null))
+        {
+            await LoadCommand.ExecuteAsync(null);
+        }
+    }
 
     public async Task GoToMonthAsync(int monthIndex, bool switchView = true)
     {
         Debug.WriteLine($"[Calendar] GoToMonthAsync -> index {monthIndex}");
         SelectedMonthIndex = monthIndex;
-        CurrentMonthTitle = $"{MonthLabels.Labels[monthIndex]} ({Year})";
+        CurrentMonthTitle = $"{MonthInfos.All[monthIndex].Name} ({Year})";
         await LoadDaysAsync();
         if (switchView)
         {
@@ -156,7 +143,7 @@ public partial class CalendarViewModel : BaseViewModel
             var col = position % 7;
             var item = new DayItem(
                 date.Day,
-                MonthLabels.Labels[date.Month - 1],
+                MonthInfos.All[date.Month - 1].Name,
                 WeekdayLabel(dow),
                 evs ?? Array.Empty<CalendarEventItem>(),
                 isOtherMonth,
@@ -228,7 +215,7 @@ public partial class CalendarViewModel : BaseViewModel
         _currentDayForEvent = null;
 
         var baseDate = day.Date;
-        var dates = BuildRecurrenceDates(baseDate, data.Recurrence);
+        var dates = RecurrenceHelper.BuildDates(baseDate, data.Recurrence ?? new RecurrenceRequest(RecurrenceKind.None, true, 1));
         Debug.WriteLine($"[Calendar] CreateEventAsync {baseDate:yyyy-MM-dd} - {data.Title} ({dates.Count} datas)");
         Guid? recurrenceId = data.Recurrence is null ? null : Guid.NewGuid();
 
@@ -257,9 +244,9 @@ public partial class CalendarViewModel : BaseViewModel
         }
 
         await LoadDaysAsync();
-        for (var i = 0; i < 12; i++)
+        foreach (var month in MonthInfos.All)
         {
-            await RefreshMonthCardAsync(i);
+            await RefreshMonthCardAsync(month.Index - 1);
         }
     }
 
@@ -291,9 +278,9 @@ public partial class CalendarViewModel : BaseViewModel
 
         _monthEventsCache.Clear();
         await LoadDaysAsync();
-        for (var i = 0; i < 12; i++)
+        foreach (var month in MonthInfos.All)
         {
-            await RefreshMonthCardAsync(i);
+            await RefreshMonthCardAsync(month.Index - 1);
         }
     }
 
@@ -322,72 +309,6 @@ public partial class CalendarViewModel : BaseViewModel
         await RefreshMonthCardAsync(ev.Date.Month - 1);
     }
 
-    private static IReadOnlyList<DateOnly> BuildRecurrenceDates(DateOnly start, RecurrenceRequest? recurrence)
-    {
-        if (recurrence is null || recurrence.Kind == RecurrenceKind.None)
-        {
-            return new List<DateOnly> { start };
-        }
-
-        var count = Math.Max(1, recurrence.Occurrences);
-        var dates = new List<DateOnly>(count);
-
-        switch (recurrence.Kind)
-        {
-            case RecurrenceKind.Weekly:
-                for (var i = 0; i < count; i++)
-                {
-                    dates.Add(start.AddDays(i * 7));
-                }
-                break;
-            case RecurrenceKind.Monthly:
-                var targetDay = start.Day;
-                var ordinal = GetOrdinalInMonth(start);
-                var dow = start.DayOfWeek;
-                for (var i = 0; i < count; i++)
-                {
-                    var candidateMonth = start.AddMonths(i);
-                    DateOnly date;
-                    if (recurrence.UseDayOfMonth)
-                    {
-                        var daysInMonth = DateTime.DaysInMonth(candidateMonth.Year, candidateMonth.Month);
-                        var dayNumber = Math.Min(targetDay, daysInMonth);
-                        date = new DateOnly(candidateMonth.Year, candidateMonth.Month, dayNumber);
-                    }
-                    else
-                    {
-                        date = GetNthWeekdayOfMonth(candidateMonth.Year, candidateMonth.Month, ordinal, dow);
-                    }
-                    dates.Add(date);
-                }
-                break;
-            default:
-                dates.Add(start);
-                break;
-        }
-
-        return dates;
-    }
-
-    private static int GetOrdinalInMonth(DateOnly date)
-    {
-        return ((date.Day - 1) / 7) + 1;
-    }
-
-    private static DateOnly GetNthWeekdayOfMonth(int year, int month, int occurrence, DayOfWeek dayOfWeek)
-    {
-        var firstDay = new DateOnly(year, month, 1);
-        var offset = ((int)dayOfWeek - (int)firstDay.DayOfWeek + 7) % 7;
-        var day = 1 + offset + (occurrence - 1) * 7;
-        var daysInMonth = DateTime.DaysInMonth(year, month);
-        if (day > daysInMonth)
-        {
-            day -= 7;
-            if (day < 1) day = daysInMonth;
-        }
-        return new DateOnly(year, month, day);
-    }
-
     private async Task RefreshMonthCardAsync(int monthIndex)
     {
         if (monthIndex is < 0 or > 11)
@@ -407,7 +328,7 @@ public partial class CalendarViewModel : BaseViewModel
         if (monthIndex < Months.Count)
         {
             Months[monthIndex] = new MonthCardItem(
-                MonthLabels.Labels[monthIndex],
+                MonthInfos.All[monthIndex].Name,
                 mapped.Count,
                 daysPreview,
                 mapped);
@@ -433,32 +354,27 @@ public partial class CalendarViewModel : BaseViewModel
 
     private static string CacheKey(int year, int month) => $"{year:D4}-{month:D2}";
 
-    private static CalendarEventItem MapEvent(Evento ev) => new(
-        ev.Id,
-        ev.Data.ToDateTime(TimeOnly.MinValue),
-        ev.Descricao,
-        ev.Responsavel,
-        ev.Departamento ?? string.Empty,
-        ev.Status ?? "Planejado",
-        ev.Hora ?? string.Empty,
-        ev.Observacoes ?? string.Empty,
-        ev.ValorConcreto,
-        ev.ValorPrevisto,
-        ev.RecurrenceId);
+    private static CalendarEventItem MapEvent(Evento ev)
+    {
+        var display = EventoDisplayMapper.ToDisplay(ev);
+
+        return new CalendarEventItem(
+            display.Id,
+            display.Date,
+            display.Title,
+            display.Responsible,
+            display.Department,
+            display.Status,
+            display.Time,
+            display.Notes,
+            display.ActualValue,
+            display.PlannedValue,
+            display.RecurrenceId);
+    }
 
     private static string WeekdayLabel(int dow)
     {
-        return dow switch
-        {
-            0 => "DOM",
-            1 => "SEG",
-            2 => "TER",
-            3 => "QUA",
-            4 => "QUI",
-            5 => "SEX",
-            6 => "SÁB",
-            _ => string.Empty
-        };
+        return WeekdayInfos.GetLabel(dow);
     }
 
     private static IReadOnlyList<MonthDayPreview> BuildMonthPreview(
@@ -505,26 +421,13 @@ public partial class CalendarViewModel : BaseViewModel
     {
         if (events.Count == 0) return DayEventStatus.None;
 
-        var hasCancelled = events.Any(e => IsCancelled(e.Status));
-        var hasCompleted = events.Any(e => IsCompleted(e.Status));
-        var hasPlanned = events.Any(e => IsPlanned(e.Status));
+        var hasCancelled = events.Any(e => EventoStatusHelper.IsCancelled(e.Status));
+        var hasCompleted = events.Any(e => EventoStatusHelper.IsCompleted(e.Status));
+        var hasPlanned = events.Any(e => EventoStatusHelper.IsPlanned(e.Status));
 
         if (hasCompleted) return DayEventStatus.Completed;
         if (hasCancelled && !hasPlanned) return DayEventStatus.Cancelled;
         return DayEventStatus.Planned;
-    }
-
-    private static bool IsCancelled(string status)
-        => status.Contains("cancel", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsCompleted(string status)
-        => status.Contains("realiz", StringComparison.OrdinalIgnoreCase) ||
-           status.Contains("conclu", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsPlanned(string status)
-    {
-        if (string.IsNullOrWhiteSpace(status)) return true;
-        return !IsCancelled(status) && !IsCompleted(status);
     }
 }
 

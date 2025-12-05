@@ -1,26 +1,21 @@
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.ComponentModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MyEventos.Application;
 using MyEventos.Application.Services;
+using MyEventos.Domain.Entities;
+using MyEventos.UI.Helpers;
 
 namespace MyEventos.UI.ViewModels;
 
-public partial class ReportsViewModel : BaseViewModel
+public partial class ReportsViewModel : YearAwareViewModel
 {
     private readonly EventoService _eventoService;
     private readonly OrcamentoService _orcamentoService;
-    private readonly ActiveYearState _yearState;
 
     public ObservableCollection<MonthReportItem> Cards { get; } = new();
-    public int Year
-    {
-        get => _year;
-        private set => SetProperty(ref _year, value);
-    }
-    private int _year;
 
     public decimal TotalBudget
     {
@@ -86,23 +81,17 @@ public partial class ReportsViewModel : BaseViewModel
     public IRelayCommand ClearSelectionCommand { get; }
 
     public ReportsViewModel(EventoService eventoService, OrcamentoService orcamentoService, ActiveYearState yearState)
+        : base(yearState)
     {
         _eventoService = eventoService;
         _orcamentoService = orcamentoService;
-        _yearState = yearState;
-        Year = _yearState.Year;
-        _yearState.PropertyChanged += OnYearChanged;
         LoadCommand = new AsyncRelayCommand(LoadAsync);
         OpenMonthDetailCommand = new AsyncRelayCommand<MonthReportItem?>(OpenMonthDetailAsync);
         ClearSelectionCommand = new RelayCommand(ClearSelection);
     }
 
-    private async void OnYearChanged(object? sender, PropertyChangedEventArgs e)
+    protected override async Task ReloadAsync()
     {
-        if (e.PropertyName != nameof(ActiveYearState.Year))
-            return;
-
-        Year = _yearState.Year;
         if (LoadCommand.CanExecute(null))
         {
             await LoadCommand.ExecuteAsync(null);
@@ -115,13 +104,14 @@ public partial class ReportsViewModel : BaseViewModel
         var summaries = await _eventoService.SummariesByMonthAsync(Year);
         var finance = await _orcamentoService.GetFinanceSnapshotAsync(Year);
 
-        for (var i = 0; i < 12; i++)
+        foreach (var pair in MonthInfos.All.Select((month, idx) => (month, idx)))
         {
-            var budget = finance.TotaisMes.ElementAtOrDefault(i);
-            var s = summaries.ElementAtOrDefault(i);
+            var (month, idx) = pair;
+            var budget = finance.TotaisMes.ElementAtOrDefault(idx);
+            var s = summaries.ElementAtOrDefault(idx);
             Cards.Add(new MonthReportItem(
-                MonthLabels.Labels[i].Substring(0, 3),
-                i + 1,
+                month.Abbrev,
+                month.Index,
                 budget,
                 s?.Planned ?? 0,
                 s?.Actual ?? 0,
@@ -140,27 +130,28 @@ public partial class ReportsViewModel : BaseViewModel
         SelectedEvents.Clear();
 
         var list = await _eventoService.ListByMonthAsync(Year, item.MonthIndex);
+        var activeEvents = list.Where(e => !EventoStatusHelper.IsCancelled(e.Status));
 
         decimal planned = 0;
         decimal actual = 0;
 
-        foreach (var ev in list)
+        foreach (var ev in activeEvents)
         {
-            if ((ev.Status ?? string.Empty).Contains("cancel", StringComparison.OrdinalIgnoreCase)) continue;
-            planned += ev.ValorPrevisto;
-            actual += ev.ValorConcreto ?? 0;
+            var display = EventoDisplayMapper.ToDisplay(ev);
+            planned += display.PlannedValue;
+            actual += display.ActualValue ?? 0;
 
             SelectedEvents.Add(new MonthEventItem(
-                ev.Descricao,
+                display.Title,
                 ev.Data.ToString("dd/MM"),
-                ev.ValorPrevisto,
-                ev.ValorConcreto ?? 0,
-                ev.Status ?? string.Empty));
+                display.PlannedValue,
+                display.ActualValue ?? 0,
+                display.Status));
         }
 
         SelectedTotalPlanned = planned;
         SelectedTotalActual = actual;
-        SelectedMonthLabel = MonthLabels.Labels[item.MonthIndex - 1];
+        SelectedMonthLabel = MonthInfos.All[item.MonthIndex - 1].Name;
     }
 
     private void ClearSelection()

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using MyEventos.Application;
 using MyEventos.UI.ViewModels;
 using MyEventos.UI.Views;
 
@@ -52,7 +53,7 @@ public partial class CalendarView : UserControl
 
         if (sender is Border { DataContext: MonthCardItem item })
         {
-            var index = Array.FindIndex(MyEventos.Application.Services.MonthLabels.Labels, l => l == item.MonthLabel);
+            var index = Array.FindIndex(MyEventos.Application.MonthInfos.All.ToArray(), m => m.Name == item.MonthLabel);
             System.Diagnostics.Debug.WriteLine($"[Calendar] Card click '{item.MonthLabel}' idx {index}");
             if (index >= 0)
             {
